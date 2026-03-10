@@ -10,6 +10,7 @@ class SessionSecurityService {
 
   static const _sessionEmailKey = 'session_email';
   static const _biometricEnabledKey = 'biometric_enabled';
+  static const _lastAuthAtKey = 'last_auth_at';
 
   final FlutterSecureStorage _storage;
 
@@ -24,6 +25,7 @@ class SessionSecurityService {
   Future<void> clearSession() async {
     await _storage.delete(key: _sessionEmailKey);
     await _storage.write(key: _biometricEnabledKey, value: 'false');
+    await _storage.delete(key: _lastAuthAtKey);
   }
 
   Future<bool> isBiometricEnabled() async {
@@ -35,6 +37,19 @@ class SessionSecurityService {
     return _storage.write(
       key: _biometricEnabledKey,
       value: enabled ? 'true' : 'false',
+    );
+  }
+
+  Future<DateTime?> readLastAuthAt() async {
+    final value = await _storage.read(key: _lastAuthAtKey);
+    if (value == null || value.trim().isEmpty) return null;
+    return DateTime.tryParse(value);
+  }
+
+  Future<void> saveLastAuthAt(DateTime time) {
+    return _storage.write(
+      key: _lastAuthAtKey,
+      value: time.toUtc().toIso8601String(),
     );
   }
 

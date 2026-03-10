@@ -27,6 +27,8 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
+  static const Duration _sessionReauthWindow = Duration(minutes: 30);
+
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
@@ -83,14 +85,17 @@ class _LoginPageState extends State<LoginPage> {
     String? savedEmail;
     var biometricEnabled = false;
     var biometricAvailable = false;
+    DateTime? lastAuthAt;
     try {
       savedEmail = await _sessionSecurityService.readSessionEmail();
       biometricEnabled = await _sessionSecurityService.isBiometricEnabled();
       biometricAvailable = await _biometricAuthService.isAvailable();
+      lastAuthAt = await _sessionSecurityService.readLastAuthAt();
     } catch (_) {
       savedEmail = null;
       biometricEnabled = false;
       biometricAvailable = false;
+      lastAuthAt = null;
     }
 
     if (!mounted) return;
@@ -107,9 +112,13 @@ class _LoginPageState extends State<LoginPage> {
     }
 
     if (_savedSessionEmail != null && !_navigatingToScanner) {
+      final now = DateTime.now().toUtc();
+      final lastAuthUtc = lastAuthAt?.toUtc();
+      final sessionFresh = lastAuthUtc != null &&
+          now.difference(lastAuthUtc) <= _sessionReauthWindow;
       if (biometricEnabled && biometricAvailable) {
         await _tryBiometricLogin();
-      } else if (!biometricEnabled) {
+      } else if (!biometricEnabled && sessionFresh) {
         _goToScanner(_savedSessionEmail!);
       }
     }
@@ -137,6 +146,7 @@ class _LoginPageState extends State<LoginPage> {
     if (!mounted || _navigatingToScanner) return;
 
     if (authenticated) {
+      await _sessionSecurityService.saveLastAuthAt(DateTime.now());
       _goToScanner(_savedSessionEmail!);
     } else {
       _bootstrappingNotifier.value = false;
@@ -191,6 +201,7 @@ class _LoginPageState extends State<LoginPage> {
       await _sessionSecurityService.saveSessionEmail(email);
       _savedSessionEmail = email;
     }
+    await _sessionSecurityService.saveLastAuthAt(DateTime.now());
 
     if (!mounted) return;
     FocusScope.of(context).unfocus();
