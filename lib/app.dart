@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'config/postgres_config.dart';
 import 'repositories/postgres_scan_repository.dart';
 import 'repositories/scan_repository.dart';
+import 'theme/app_theme.dart';
 import 'views/login/login_page.dart';
 
 class ScanAgbcApp extends StatelessWidget {
@@ -30,11 +31,7 @@ class ScanAgbcApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       showPerformanceOverlay: _showFrameOverlay,
       title: 'ScanAGBC',
-      theme: ThemeData(
-        useMaterial3: true,
-        fontFamily: 'Roboto',
-        scaffoldBackgroundColor: const Color(0xFFFFE07A),
-      ),
+      theme: AppTheme.buildTheme(),
       home: LoginPage(
         scanRepository: _scanRepository,
         isDevMode: _isDevMode,

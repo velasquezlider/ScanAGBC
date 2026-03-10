@@ -6,6 +6,7 @@ import '../../models/scan_result.dart';
 import '../../models/scanned_ficha_data.dart';
 import '../../models/ventanilla_option.dart';
 import '../../repositories/scan_repository.dart';
+import '../../theme/app_theme.dart';
 import 'widgets/scan_confirm/scan_confirm_fields_section.dart';
 import 'widgets/scan_confirm/scan_confirm_header_card.dart';
 import 'widgets/scan_confirm/scan_confirm_keyboard_overlay.dart';
@@ -392,7 +393,7 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
               fontWeight: FontWeight.w700,
             ),
           ),
-          backgroundColor: const Color(0xFF1B305F),
+          backgroundColor: AppTheme.blue,
           leading: const Icon(Icons.info_outline_rounded, color: Colors.white),
           actions: [
             IconButton(
@@ -532,9 +533,9 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 22),
               decoration: BoxDecoration(
-                color: const Color(0xFFFFF1CF),
+                color: AppTheme.yellowField,
                 borderRadius: BorderRadius.circular(24),
-                border: Border.all(color: const Color(0xFF1B305F), width: 1.2),
+                border: Border.all(color: AppTheme.blue, width: 1.2),
               ),
               child: const Column(
                 mainAxisSize: MainAxisSize.min,
@@ -544,7 +545,7 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
                     height: 40,
                     child: CircularProgressIndicator(
                       strokeWidth: 3.2,
-                      color: Color(0xFF1B305F),
+                      color: AppTheme.blue,
                     ),
                   ),
                   SizedBox(height: 12),
@@ -554,7 +555,7 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
                     style: TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.w800,
-                      color: Color(0xFF1B305F),
+                      color: AppTheme.blue,
                     ),
                   ),
                   SizedBox(height: 4),
@@ -562,7 +563,7 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
                     'Espera un momento',
                     style: TextStyle(
                       fontSize: 13,
-                      color: Color(0xFF1B305F),
+                      color: AppTheme.blue,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -628,9 +629,9 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
           child: Container(
             padding: const EdgeInsets.fromLTRB(18, 16, 18, 12),
             decoration: BoxDecoration(
-              color: const Color(0xFFFFF1CF),
+              color: AppTheme.yellowField,
               borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: const Color(0xFF1B305F), width: 1.2),
+              border: Border.all(color: AppTheme.blue, width: 1.2),
             ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
@@ -639,7 +640,7 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
                 const Text(
                   'Confirmar guardado',
                   style: TextStyle(
-                    color: Color(0xFF1B305F),
+                    color: AppTheme.blue,
                     fontWeight: FontWeight.w800,
                     fontSize: 18,
                   ),
@@ -649,7 +650,7 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
                   child: Text(
                     'Se guardaran estos datos:\n\n${resumen.join('\n')}',
                     style: const TextStyle(
-                      color: Color(0xFF1B305F),
+                      color: AppTheme.blue,
                       fontWeight: FontWeight.w600,
                     ),
                   ),
@@ -661,7 +662,7 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
                     TextButton(
                       onPressed: () => Navigator.of(dialogContext).pop(false),
                       style: TextButton.styleFrom(
-                        foregroundColor: const Color(0xFF1B305F),
+                        foregroundColor: AppTheme.blue,
                       ),
                       child: const Text('Cancelar'),
                     ),
@@ -669,7 +670,7 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
                     ElevatedButton(
                       onPressed: () => Navigator.of(dialogContext).pop(true),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: const Color(0xFF1B305F),
+                        backgroundColor: AppTheme.blue,
                         foregroundColor: Colors.white,
                       ),
                       child: const Text('Guardar'),
@@ -690,8 +691,8 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
       resizeToAvoidBottomInset: false,
       appBar: AppBar(
         title: const Text('Confirmar Datos Escaneados'),
-        backgroundColor: const Color(0xFFF5BD28),
-        foregroundColor: const Color(0xFF1B305F),
+        backgroundColor: AppTheme.yellow,
+        foregroundColor: AppTheme.blue,
         elevation: 0,
       ),
       body: Stack(
@@ -702,7 +703,7 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
-                  colors: [Color(0xFFFFF8E8), Color(0xFFF8CF6A)],
+                  colors: [AppTheme.yellowLight, AppTheme.orangeWarm],
                 ),
               ),
               child: CustomScrollView(
@@ -805,6 +806,11 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
           (current) => current.copyWith(selectedVentanillaId: value),
         );
       },
+      highlightBarcode: _barcodeController.text.trim().isEmpty,
+      highlightNombre: _nombreController.text.trim().isEmpty,
+      highlightZona: _zonaController.text.trim().isEmpty,
+      highlightPeso: _pesoController.text.trim().isEmpty,
+      highlightVentanilla: state.selectedVentanillaId == null,
       barcodeFieldKey: _barcodeFieldKey,
       nombreFieldKey: _nombreFieldKey,
       telefonoFieldKey: _telefonoFieldKey,

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../theme/app_theme.dart';
+
 class ScanConfirmKeyboardOverlay extends StatelessWidget {
   const ScanConfirmKeyboardOverlay({
     super.key,
@@ -104,9 +106,9 @@ class _OcrToggleButton extends StatelessWidget {
       onPressed: enabled ? onPressed : null,
       style: FilledButton.styleFrom(
         backgroundColor: active
-            ? const Color(0xFF1B305F)
-            : const Color(0xFFF5BD28),
-        foregroundColor: active ? Colors.white : const Color(0xFF1B305F),
+            ? AppTheme.blue
+            : AppTheme.yellow,
+        foregroundColor: active ? Colors.white : AppTheme.blue,
         disabledBackgroundColor: const Color(0xFFE7D6AA),
         disabledForegroundColor: const Color(0xFF8A8A8A),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
@@ -127,7 +129,7 @@ class _ConfirmFab extends StatelessWidget {
     return FloatingActionButton(
       heroTag: 'confirm-mini',
       onPressed: enabled ? onPressed : null,
-      backgroundColor: const Color(0xFF1B305F),
+      backgroundColor: AppTheme.blue,
       foregroundColor: Colors.white,
       tooltip: 'Confirmar',
       child: const Icon(Icons.task_alt_rounded),
@@ -163,7 +165,7 @@ class _KeyboardSuggestionsBar extends StatelessWidget {
           decoration: BoxDecoration(
             color: const Color(0xFFFDECC0),
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: const Color(0xFF1B305F), width: 1.2),
+            border: Border.all(color: AppTheme.blue, width: 1.2),
           ),
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
@@ -179,20 +181,20 @@ class _KeyboardSuggestionsBar extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: const Color(0xFFFCE3A6),
                     borderRadius: BorderRadius.circular(999),
-                    border: Border.all(color: const Color(0xFF1B305F)),
+                    border: Border.all(color: AppTheme.blue),
                   ),
                   child: Row(
                     children: [
                       const Icon(
                         Icons.add_rounded,
                         size: 16,
-                        color: Color(0xFF1B305F),
+                        color: AppTheme.blue,
                       ),
                       const SizedBox(width: 6),
                       Text(
                         token,
                         style: const TextStyle(
-                          color: Color(0xFF1B305F),
+                          color: AppTheme.blue,
                           fontWeight: FontWeight.w700,
                         ),
                       ),

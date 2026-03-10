@@ -4,6 +4,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
+import '../../theme/app_theme.dart';
 import '../../controllers/scanner_controller.dart';
 
 enum _CropTarget { barcode, ocr }
@@ -223,10 +224,10 @@ class _GalleryRoiPageState extends State<GalleryRoiPage> {
       barrierDismissible: false,
       builder: (dialogContext) {
         return Dialog(
-          backgroundColor: const Color(0xFFFFF1CF),
+          backgroundColor: AppTheme.yellowField,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
-            side: const BorderSide(color: Color(0xFF1B305F)),
+            side: const BorderSide(color: AppTheme.blue),
           ),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
@@ -237,7 +238,7 @@ class _GalleryRoiPageState extends State<GalleryRoiPage> {
                 const Text(
                   'Escaneo completado',
                   style: TextStyle(
-                    color: Color(0xFF1B305F),
+                    color: AppTheme.blue,
                     fontWeight: FontWeight.w800,
                     fontSize: 17,
                   ),
@@ -264,7 +265,7 @@ class _GalleryRoiPageState extends State<GalleryRoiPage> {
                     FilledButton(
                       onPressed: () => Navigator.of(dialogContext).pop(true),
                       style: FilledButton.styleFrom(
-                        backgroundColor: const Color(0xFF1B305F),
+                        backgroundColor: AppTheme.blue,
                         foregroundColor: Colors.white,
                       ),
                       child: const Text('Continuar'),
@@ -311,15 +312,15 @@ class _GalleryRoiPageState extends State<GalleryRoiPage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Recortes de escaneo'),
-        backgroundColor: const Color(0xFFF5BD28),
-        foregroundColor: const Color(0xFF1B305F),
+        backgroundColor: AppTheme.yellow,
+        foregroundColor: AppTheme.blue,
       ),
       body: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0xFFFFFFFF), Color(0xFFF8CF6A)],
+            colors: [Color(0xFFFFFFFF), AppTheme.orangeWarm],
           ),
         ),
         child: FutureBuilder<Size>(
@@ -343,7 +344,7 @@ class _GalleryRoiPageState extends State<GalleryRoiPage> {
                     activeTitle,
                     style: const TextStyle(
                       fontWeight: FontWeight.w700,
-                      color: Color(0xFF1B305F),
+                      color: AppTheme.blue,
                     ),
                   ),
                 ),
@@ -352,7 +353,7 @@ class _GalleryRoiPageState extends State<GalleryRoiPage> {
                   child: Text(
                     'Dibuja arrastrando. Si ya existe un recorte, arrastra dentro para mover o desde esquinas para redimensionar.',
                     style: TextStyle(
-                      color: Color(0xFF1B305F),
+                      color: AppTheme.blue,
                       fontWeight: FontWeight.w500,
                       fontSize: 12,
                     ),
@@ -548,8 +549,8 @@ class _GalleryRoiPageState extends State<GalleryRoiPage> {
                               ? null
                               : _nextStepOrConfirm,
                           style: FilledButton.styleFrom(
-                            backgroundColor: const Color(0xFFF5BD28),
-                            foregroundColor: const Color(0xFF1B305F),
+                            backgroundColor: AppTheme.yellow,
+                            foregroundColor: AppTheme.blue,
                             minimumSize: const Size(0, 46),
                             padding: const EdgeInsets.symmetric(
                               horizontal: 8,
@@ -615,11 +616,11 @@ class _DualSelectionPainter extends CustomPainter {
     final barcodeOuterPaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 4.2
-      ..color = const Color(0xFF1B305F);
+      ..color = AppTheme.blue;
     final barcodeInnerPaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.4
-      ..color = const Color(0xFF39FF14);
+      ..color = AppTheme.successGreen;
     if (barcodeSelection != null) {
       canvas.drawRect(barcodeSelection!, barcodeOuterPaint);
       canvas.drawRect(barcodeSelection!, barcodeInnerPaint);
@@ -628,11 +629,11 @@ class _DualSelectionPainter extends CustomPainter {
     final ocrOuterPaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 4.2
-      ..color = const Color(0xFF1B305F);
+      ..color = AppTheme.blue;
     final ocrInnerPaint = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.4
-      ..color = const Color(0xFFFFEA00);
+      ..color = AppTheme.warningYellow;
     if (ocrSelection != null) {
       canvas.drawRect(ocrSelection!, ocrOuterPaint);
       canvas.drawRect(ocrSelection!, ocrInnerPaint);
@@ -642,13 +643,13 @@ class _DualSelectionPainter extends CustomPainter {
       final draftOuterPaint = Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 4.6
-        ..color = const Color(0xFF1B305F);
+        ..color = AppTheme.blue;
       final draftInnerPaint = Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2.6
         ..color = activeTarget == _CropTarget.barcode
-            ? const Color(0xFF39FF14)
-            : const Color(0xFFFFEA00);
+            ? AppTheme.successGreen
+            : AppTheme.warningYellow;
       canvas.drawRect(draftSelection!, draftOuterPaint);
       canvas.drawRect(draftSelection!, draftInnerPaint);
     }
@@ -660,7 +661,7 @@ class _DualSelectionPainter extends CustomPainter {
       final handleStroke = Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.5
-        ..color = const Color(0xFF1B305F);
+        ..color = AppTheme.blue;
       final handleFill = Paint()..color = const Color(0xFFFBE19A);
       const handleRadius = 6.0;
       final corners = [
@@ -698,10 +699,10 @@ class _ScanSummaryBox extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFF8E7),
+        color: AppTheme.yellowSurface,
         borderRadius: BorderRadius.circular(10),
         border: Border.all(
-          color: const Color(0xFF1B305F).withValues(alpha: 0.2),
+          color: AppTheme.blue.withValues(alpha: 0.2),
         ),
       ),
       child: Column(
@@ -710,7 +711,7 @@ class _ScanSummaryBox extends StatelessWidget {
           Text(
             title,
             style: const TextStyle(
-              color: Color(0xFF1B305F),
+              color: AppTheme.blue,
               fontWeight: FontWeight.w700,
               fontSize: 12,
             ),
@@ -718,7 +719,7 @@ class _ScanSummaryBox extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             value.trim().isEmpty ? 'Sin detectar' : value,
-            style: const TextStyle(color: Color(0xFF1B305F), fontSize: 13),
+            style: const TextStyle(color: AppTheme.blue, fontSize: 13),
             maxLines: 4,
             overflow: TextOverflow.ellipsis,
           ),
@@ -744,9 +745,9 @@ class _TargetChip extends StatelessWidget {
     final isBarcode = label == 'Barcode';
     final activeColor = isBarcode
         ? const Color(0xFF7CFF4F)
-        : const Color(0xFFFFEA00);
-    final bgColor = selected ? activeColor : const Color(0xFFFFF3CF);
-    final textColor = const Color(0xFF1B305F);
+        : AppTheme.warningYellow;
+    final bgColor = selected ? activeColor : AppTheme.yellowField;
+    final textColor = AppTheme.blue;
     return InkWell(
       borderRadius: BorderRadius.circular(14),
       onTap: onTap,
@@ -758,7 +759,7 @@ class _TargetChip extends StatelessWidget {
           borderRadius: BorderRadius.circular(14),
           color: bgColor,
           border: Border.all(
-            color: const Color(0xFF1B305F),
+            color: AppTheme.blue,
             width: selected ? 1.8 : 1.3,
           ),
           boxShadow: [

@@ -28,6 +28,11 @@ class ScanConfirmFieldsSection extends StatelessWidget {
     required this.onTipoDocumentoChanged,
     required this.onAduanaChanged,
     required this.onVentanillaChanged,
+    this.highlightBarcode = false,
+    this.highlightNombre = false,
+    this.highlightZona = false,
+    this.highlightPeso = false,
+    this.highlightVentanilla = false,
     this.barcodeFieldKey,
     this.nombreFieldKey,
     this.telefonoFieldKey,
@@ -57,6 +62,11 @@ class ScanConfirmFieldsSection extends StatelessWidget {
   final ValueChanged<String> onTipoDocumentoChanged;
   final ValueChanged<bool> onAduanaChanged;
   final ValueChanged<int> onVentanillaChanged;
+  final bool highlightBarcode;
+  final bool highlightNombre;
+  final bool highlightZona;
+  final bool highlightPeso;
+  final bool highlightVentanilla;
   final Key? barcodeFieldKey;
   final Key? nombreFieldKey;
   final Key? telefonoFieldKey;
@@ -74,6 +84,7 @@ class ScanConfirmFieldsSection extends StatelessWidget {
             icon: Icons.qr_code_2_rounded,
             controller: barcodeController,
             focusNode: barcodeFocusNode,
+            highlightError: highlightBarcode,
             textInputAction: TextInputAction.next,
             onEditingComplete: () {
               nombreFocusNode.requestFocus();
@@ -86,6 +97,7 @@ class ScanConfirmFieldsSection extends StatelessWidget {
             icon: Icons.badge_outlined,
             controller: nombreController,
             focusNode: nombreFocusNode,
+            highlightError: highlightNombre,
             textInputAction: TextInputAction.next,
             onEditingComplete: () {
               telefonoFocusNode.requestFocus();
@@ -140,6 +152,7 @@ class ScanConfirmFieldsSection extends StatelessWidget {
             loading: loadingVentanillas,
             options: ventanillas,
             value: selectedVentanillaId,
+            highlightError: highlightVentanilla,
             onChanged: (value) {
               if (value == null) return;
               onVentanillaChanged(value);
@@ -152,6 +165,7 @@ class ScanConfirmFieldsSection extends StatelessWidget {
             icon: Icons.map_outlined,
             controller: zonaController,
             focusNode: zonaFocusNode,
+            highlightError: highlightZona,
             textInputAction: TextInputAction.next,
             onEditingComplete: () {
               pesoFocusNode.requestFocus();
@@ -166,6 +180,7 @@ class ScanConfirmFieldsSection extends StatelessWidget {
             focusNode: pesoFocusNode,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             forceUppercase: false,
+            highlightError: highlightPeso,
             textInputAction: TextInputAction.done,
             onEditingComplete: () => FocusScope.of(context).unfocus(),
           ),

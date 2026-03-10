@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../../theme/app_theme.dart';
+
 import 'scan_confirm_shared_widgets.dart';
 
 class ScanConfirmHeaderCard extends StatelessWidget {
@@ -19,8 +21,8 @@ class ScanConfirmHeaderCard extends StatelessWidget {
         children: [
           const CircleAvatar(
             radius: 18,
-            backgroundColor: Color(0xFFF5BD28),
-            child: Icon(Icons.fact_check_outlined, color: Color(0xFF1B305F)),
+            backgroundColor: AppTheme.yellow,
+            child: Icon(Icons.fact_check_outlined, color: AppTheme.blue),
           ),
           const SizedBox(width: 10),
           Expanded(
@@ -30,7 +32,7 @@ class ScanConfirmHeaderCard extends StatelessWidget {
                 const Text(
                   'Revisa y corrige los datos',
                   style: TextStyle(
-                    color: Color(0xFF1B305F),
+                    color: AppTheme.blue,
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -38,7 +40,7 @@ class ScanConfirmHeaderCard extends StatelessWidget {
                 Text(
                   'Tipo: $tipoDocumento',
                   style: TextStyle(
-                    color: const Color(0xFF1B305F).withAlpha(230),
+                    color: AppTheme.blue.withAlpha(230),
                     fontWeight: FontWeight.w800,
                   ),
                 ),
@@ -46,7 +48,7 @@ class ScanConfirmHeaderCard extends StatelessWidget {
                 Text(
                   'CLASIFICACION: $clasificacion',
                   style: TextStyle(
-                    color: const Color(0xFF1B305F).withAlpha(230),
+                    color: AppTheme.blue.withAlpha(230),
                     fontWeight: FontWeight.w800,
                   ),
                 ),

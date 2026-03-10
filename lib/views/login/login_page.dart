@@ -6,6 +6,7 @@ import '../../models/user_credentials.dart';
 import '../../repositories/scan_repository.dart';
 import '../../services/biometric_auth_service.dart';
 import '../../services/session_security_service.dart';
+import '../../theme/app_theme.dart';
 import '../scanner/scanner_page.dart';
 
 class LoginPage extends StatefulWidget {
@@ -180,7 +181,7 @@ class _LoginPageState extends State<LoginPage> {
     if (authError != null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(_readableDbError(authError)),
+          content: Text(_loginController.readableDbError(authError)),
         ),
       );
       return;
@@ -206,31 +207,6 @@ class _LoginPageState extends State<LoginPage> {
     if (!mounted) return;
     FocusScope.of(context).unfocus();
     _goToScanner(email);
-  }
-
-  String _readableDbError(Object error) {
-    final message = error.toString();
-    final lower = message.toLowerCase();
-
-    if (lower.contains('socketexception') ||
-        lower.contains('connection refused') ||
-        lower.contains('network is unreachable')) {
-      return 'Sin acceso a la red de la base de datos (host/puerto bloqueado).';
-    }
-    if (lower.contains('timeout')) {
-      return 'Tiempo de espera agotado al conectar con la base de datos.';
-    }
-    if (lower.contains('password authentication failed')) {
-      return 'Usuario o contraseña de PostgreSQL incorrectos.';
-    }
-    if (lower.contains('database') && lower.contains('does not exist')) {
-      return 'La base de datos configurada no existe en el servidor.';
-    }
-    if (lower.contains('no pg_hba.conf entry')) {
-      return 'El servidor PostgreSQL no autoriza conexiones desde este equipo.';
-    }
-
-    return 'Error de base de datos: $message';
   }
 
   void _goToScanner(String email) {
@@ -281,14 +257,14 @@ class _LoginPageState extends State<LoginPage> {
           final isCompact = constraints.maxHeight < 700;
           return Container(
             decoration: const BoxDecoration(
-              color: Color(0xFFF5BD28),
+              color: AppTheme.yellow,
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  Color(0xFFFFF8E8),
-                  Color(0xFFF8CF6A),
-                  Color(0xFFF5BD28),
+                  AppTheme.yellowLight,
+                  AppTheme.orangeWarm,
+                  AppTheme.yellow,
                 ],
                 stops: [0, 0.5, 1],
               ),
@@ -305,10 +281,10 @@ class _LoginPageState extends State<LoginPage> {
                     child: RepaintBoundary(
                       child: DecoratedBox(
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFBE19A),
+                          color: AppTheme.yellowSoft,
                           borderRadius: BorderRadius.circular(32),
                           border: Border.all(
-                            color: const Color(0xFF1B305F),
+                            color: AppTheme.blue,
                             width: 1.3,
                           ),
                           boxShadow: const [
@@ -339,9 +315,9 @@ class _LoginPageState extends State<LoginPage> {
                                   controller: _emailController,
                                   keyboardType: TextInputType.emailAddress,
                                   textInputAction: TextInputAction.next,
-                                  cursorColor: const Color(0xFFF5BD28),
+                                  cursorColor: AppTheme.yellow,
                                   style: const TextStyle(
-                                    color: Color(0xFF1B305F),
+                                    color: AppTheme.blue,
                                     fontWeight: FontWeight.w500,
                                   ),
                                   decoration: _fieldDecoration(
@@ -375,7 +351,7 @@ class _LoginPageState extends State<LoginPage> {
                                               0xFFF5BD28,
                                             ),
                                             style: const TextStyle(
-                                              color: Color(0xFF1B305F),
+                                              color: AppTheme.blue,
                                               fontWeight: FontWeight.w500,
                                             ),
                                             decoration:
@@ -431,7 +407,7 @@ class _LoginPageState extends State<LoginPage> {
                                                   0xFFF5BD28,
                                                 ),
                                                 style: const TextStyle(
-                                                  color: Color(0xFF1B305F),
+                                                  color: AppTheme.blue,
                                                   fontWeight: FontWeight.w500,
                                                 ),
                                                 decoration:
@@ -570,32 +546,32 @@ class _LoginPageState extends State<LoginPage> {
     return InputDecoration(
       hintText: hint,
       hintStyle: const TextStyle(
-        color: Color(0xFF1B305F),
+        color: AppTheme.blue,
         fontWeight: FontWeight.w500,
       ),
-      prefixIcon: Icon(icon, color: const Color(0xFF1B305F)),
+      prefixIcon: Icon(icon, color: AppTheme.blue),
       filled: true,
       fillColor: const Color.fromARGB(255, 250, 250, 239),
       contentPadding: const EdgeInsets.symmetric(vertical: 18, horizontal: 14),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: Color(0xFF1B305F)),
+        borderSide: const BorderSide(color: AppTheme.blue),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: Color(0xFF1B305F), width: 1.5),
+        borderSide: const BorderSide(color: AppTheme.blue, width: 1.5),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: Color(0xFF1B305F), width: 1),
+        borderSide: const BorderSide(color: AppTheme.blue, width: 1),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: Color(0xFFDC2626)),
+        borderSide: const BorderSide(color: AppTheme.errorRed),
       ),
       focusedErrorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: Color(0xFFDC2626), width: 1.5),
+        borderSide: const BorderSide(color: AppTheme.errorRed, width: 1.5),
       ),
     );
   }
@@ -613,16 +589,16 @@ class _Header extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
-              color: const Color(0xFFF5BD28),
+              color: AppTheme.yellow,
               borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: const Color(0xFF1B305F)),
+              border: Border.all(color: AppTheme.blue),
             ),
             child: const Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Icon(
                   Icons.local_post_office_outlined,
-                  color: Color(0xFF1B305F),
+                  color: AppTheme.blue,
                   size: 18,
                 ),
                 SizedBox(width: 8),
@@ -633,7 +609,7 @@ class _Header extends StatelessWidget {
                     fontSize: 11,
                     fontWeight: FontWeight.w800,
                     letterSpacing: 0.35,
-                    color: Color(0xFF1B305F),
+                    color: AppTheme.blue,
                   ),
                 ),
               ],
@@ -648,7 +624,7 @@ class _Header extends StatelessWidget {
             height: 1.03,
             fontWeight: FontWeight.w800,
             letterSpacing: -0.7,
-            color: Color(0xFF1B305F),
+            color: AppTheme.blue,
           ),
         ),
       ],
@@ -666,7 +642,7 @@ class _FieldLabel extends StatelessWidget {
     return Text(
       text,
       style: const TextStyle(
-        color: Color(0xFF1B305F),
+        color: AppTheme.blue,
         fontSize: 13,
         fontWeight: FontWeight.w700,
         letterSpacing: 0.2,
@@ -691,7 +667,7 @@ class _LoginButton extends StatelessWidget {
           gradient: const LinearGradient(
             begin: Alignment.centerLeft,
             end: Alignment.centerRight,
-            colors: [Color(0xFFF8CF6A), Color(0xFFF5BD28)],
+            colors: [AppTheme.orangeWarm, AppTheme.yellow],
           ),
           boxShadow: const [
             BoxShadow(
@@ -707,7 +683,7 @@ class _LoginButton extends StatelessWidget {
           style: FilledButton.styleFrom(
             backgroundColor: Colors.transparent,
             shadowColor: Colors.transparent,
-            foregroundColor: const Color(0xFF1B305F),
+            foregroundColor: AppTheme.blue,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(18),
             ),

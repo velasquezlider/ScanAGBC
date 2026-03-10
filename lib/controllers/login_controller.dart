@@ -31,6 +31,31 @@ class LoginController {
     return _scanRepository.authenticateUser(credentials);
   }
 
+  String readableDbError(Object error) {
+    final message = error.toString();
+    final lower = message.toLowerCase();
+
+    if (lower.contains('socketexception') ||
+        lower.contains('connection refused') ||
+        lower.contains('network is unreachable')) {
+      return 'Sin acceso a la red de la base de datos (host/puerto bloqueado).';
+    }
+    if (lower.contains('timeout')) {
+      return 'Tiempo de espera agotado al conectar con la base de datos.';
+    }
+    if (lower.contains('password authentication failed')) {
+      return 'Usuario o contraseña de PostgreSQL incorrectos.';
+    }
+    if (lower.contains('database') && lower.contains('does not exist')) {
+      return 'La base de datos configurada no existe en el servidor.';
+    }
+    if (lower.contains('no pg_hba.conf entry')) {
+      return 'El servidor PostgreSQL no autoriza conexiones desde este equipo.';
+    }
+
+    return 'Error de base de datos: $message';
+  }
+
   String get invalidCredentialsMessage =>
       'Credenciales invalidas.';
 }

@@ -1,14 +1,9 @@
 import 'package:flutter/material.dart';
+
+import '../../../../theme/app_theme.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../models/ventanilla_option.dart';
-
-class _ScanConfirmPalette {
-  static const blue = Color(0xFF1B305F);
-  static const yellowSoft = Color(0xFFFBE19A);
-  static const yellowSurface = Color(0xFFFFF7E7);
-  static const yellowField = Color(0xFFFFF1CF);
-}
 
 class ScanConfirmSectionCard extends StatelessWidget {
   const ScanConfirmSectionCard({super.key, required this.child});
@@ -20,9 +15,9 @@ class ScanConfirmSectionCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: _ScanConfirmPalette.yellowSoft,
+        color: AppTheme.yellowSoft,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: _ScanConfirmPalette.blue),
+        border: Border.all(color: AppTheme.blue),
       ),
       child: child,
     );
@@ -144,12 +139,14 @@ class ScanConfirmVentanillaDropdownField extends StatelessWidget {
     required this.options,
     required this.value,
     required this.onChanged,
+    this.highlightError = false,
   });
 
   final bool loading;
   final List<VentanillaOption> options;
   final int? value;
   final ValueChanged<int?> onChanged;
+  final bool highlightError;
 
   @override
   Widget build(BuildContext context) {
@@ -162,17 +159,18 @@ class ScanConfirmVentanillaDropdownField extends StatelessWidget {
     return _SelectorFieldContainer(
       label: 'Ventanilla',
       icon: Icons.meeting_room_outlined,
+      highlightError: highlightError,
       child: loading
           ? const LinearProgressIndicator(
               minHeight: 6,
-              color: _ScanConfirmPalette.blue,
-              backgroundColor: _ScanConfirmPalette.yellowField,
+              color: AppTheme.blue,
+              backgroundColor: AppTheme.yellowField,
             )
           : options.isEmpty
           ? const Text(
               'No hay ventanillas disponibles.',
               style: TextStyle(
-                color: _ScanConfirmPalette.blue,
+                color: AppTheme.blue,
                 fontWeight: FontWeight.w700,
               ),
             )
@@ -208,6 +206,7 @@ class ScanConfirmInfoField extends StatelessWidget {
     this.keyboardType,
     this.textInputAction,
     this.onEditingComplete,
+    this.highlightError = false,
   });
 
   final String label;
@@ -218,13 +217,14 @@ class ScanConfirmInfoField extends StatelessWidget {
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
   final VoidCallback? onEditingComplete;
+  final bool highlightError;
   static const OutlineInputBorder _fieldBorder = OutlineInputBorder(
     borderRadius: BorderRadius.all(Radius.circular(10)),
-    borderSide: BorderSide(color: _ScanConfirmPalette.blue),
+    borderSide: BorderSide(color: AppTheme.blue),
   );
   static const OutlineInputBorder _focusedFieldBorder = OutlineInputBorder(
     borderRadius: BorderRadius.all(Radius.circular(10)),
-    borderSide: BorderSide(color: _ScanConfirmPalette.blue, width: 1.6),
+    borderSide: BorderSide(color: AppTheme.blue, width: 1.6),
   );
 
   @override
@@ -232,22 +232,24 @@ class ScanConfirmInfoField extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: _ScanConfirmPalette.yellowSurface,
+        color: highlightError ? AppTheme.errorSoft : AppTheme.yellowSurface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: _ScanConfirmPalette.blue),
+        border: Border.all(
+          color: highlightError ? AppTheme.errorRed : AppTheme.blue,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(icon, size: 18, color: _ScanConfirmPalette.blue),
+              Icon(icon, size: 18, color: AppTheme.blue),
               const SizedBox(width: 8),
               Text(
                 label,
                 style: const TextStyle(
                   fontWeight: FontWeight.w800,
-                  color: _ScanConfirmPalette.blue,
+                  color: AppTheme.blue,
                 ),
               ),
             ],
@@ -266,16 +268,29 @@ class ScanConfirmInfoField extends StatelessWidget {
             onEditingComplete: onEditingComplete,
             scrollPadding: const EdgeInsets.only(bottom: 130),
             style: const TextStyle(
-              color: _ScanConfirmPalette.blue,
+              color: AppTheme.blue,
               fontWeight: FontWeight.w600,
             ),
             decoration: InputDecoration(
               isDense: true,
               filled: true,
-              fillColor: _ScanConfirmPalette.yellowField,
-              border: _fieldBorder,
-              enabledBorder: _fieldBorder,
-              focusedBorder: _focusedFieldBorder,
+              fillColor: highlightError ? AppTheme.errorSoft : AppTheme.yellowField,
+              border: _fieldBorder.copyWith(
+                borderSide: BorderSide(
+                  color: highlightError ? AppTheme.errorRed : AppTheme.blue,
+                ),
+              ),
+              enabledBorder: _fieldBorder.copyWith(
+                borderSide: BorderSide(
+                  color: highlightError ? AppTheme.errorRed : AppTheme.blue,
+                ),
+              ),
+              focusedBorder: _focusedFieldBorder.copyWith(
+                borderSide: BorderSide(
+                  color: highlightError ? AppTheme.errorRed : AppTheme.blue,
+                  width: 1.6,
+                ),
+              ),
             ),
           ),
         ],
@@ -289,33 +304,37 @@ class _SelectorFieldContainer extends StatelessWidget {
     required this.label,
     required this.icon,
     required this.child,
+    this.highlightError = false,
   });
 
   final String label;
   final IconData icon;
   final Widget child;
+  final bool highlightError;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: _ScanConfirmPalette.yellowSurface,
+        color: highlightError ? AppTheme.errorSoft : AppTheme.yellowSurface,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: _ScanConfirmPalette.blue),
+        border: Border.all(
+          color: highlightError ? AppTheme.errorRed : AppTheme.blue,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(icon, size: 18, color: _ScanConfirmPalette.blue),
+              Icon(icon, size: 18, color: AppTheme.blue),
               const SizedBox(width: 8),
               Text(
                 label,
                 style: const TextStyle(
                   fontWeight: FontWeight.w800,
-                  color: _ScanConfirmPalette.blue,
+                  color: AppTheme.blue,
                 ),
               ),
             ],
@@ -335,7 +354,7 @@ class _SelectorButton extends StatelessWidget {
   final VoidCallback onTap;
   static const OutlineInputBorder _selectorBorder = OutlineInputBorder(
     borderRadius: BorderRadius.all(Radius.circular(10)),
-    borderSide: BorderSide(color: _ScanConfirmPalette.blue),
+    borderSide: BorderSide(color: AppTheme.blue),
   );
 
   @override
@@ -353,7 +372,7 @@ class _SelectorButton extends StatelessWidget {
             decoration: InputDecoration(
               isDense: true,
               filled: true,
-              fillColor: _ScanConfirmPalette.yellowField,
+              fillColor: AppTheme.yellowField,
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: 12,
                 vertical: 14,
@@ -363,7 +382,7 @@ class _SelectorButton extends StatelessWidget {
               focusedBorder: _selectorBorder,
               suffixIcon: const Icon(
                 Icons.keyboard_arrow_down_rounded,
-                color: _ScanConfirmPalette.blue,
+                color: AppTheme.blue,
               ),
             ),
             child: Text(
@@ -371,7 +390,7 @@ class _SelectorButton extends StatelessWidget {
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
-                color: _ScanConfirmPalette.blue,
+                color: AppTheme.blue,
                 fontWeight: FontWeight.w700,
               ),
             ),
@@ -442,9 +461,9 @@ Future<T?> _showTopSelector<T>(
                     maxWidth: 520,
                   ),
                   decoration: BoxDecoration(
-                    color: _ScanConfirmPalette.yellowField,
+                    color: AppTheme.yellowField,
                     borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: _ScanConfirmPalette.blue),
+                    border: Border.all(color: AppTheme.blue),
                   ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
@@ -454,18 +473,18 @@ Future<T?> _showTopSelector<T>(
                           title,
                           style: const TextStyle(
                             fontWeight: FontWeight.w800,
-                            color: _ScanConfirmPalette.blue,
+                            color: AppTheme.blue,
                           ),
                         ),
                         trailing: IconButton(
                           icon: const Icon(
                             Icons.close_rounded,
-                            color: _ScanConfirmPalette.blue,
+                            color: AppTheme.blue,
                           ),
                           onPressed: () => Navigator.of(context).pop(),
                         ),
                       ),
-                      const Divider(height: 1, color: _ScanConfirmPalette.blue),
+                      const Divider(height: 1, color: AppTheme.blue),
                       Flexible(
                         child: ListView.builder(
                           shrinkWrap: true,
@@ -478,7 +497,7 @@ Future<T?> _showTopSelector<T>(
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
-                                  color: _ScanConfirmPalette.blue,
+                                  color: AppTheme.blue,
                                   fontWeight: FontWeight.w600,
                                 ),
                               ),

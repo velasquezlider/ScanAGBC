@@ -5,6 +5,8 @@ import 'package:image_picker/image_picker.dart';
 import '../../controllers/scanner_controller.dart';
 import '../../services/biometric_auth_service.dart';
 import '../../services/session_security_service.dart';
+import '../../theme/app_theme.dart';
+import '../../utils/user_display.dart';
 import 'gallery_roi_page.dart';
 import 'scan_confirm_page.dart';
 
@@ -44,7 +46,7 @@ class _ScannerPageState extends State<ScannerPage>
   @override
   void initState() {
     super.initState();
-    _displayName = _displayNameFromEmail(widget.userEmail);
+    _displayName = displayNameFromEmail(widget.userEmail);
     _lineController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 1600),
@@ -57,13 +59,6 @@ class _ScannerPageState extends State<ScannerPage>
     _lineController.dispose();
     widget.controller.dispose();
     super.dispose();
-  }
-
-  String _displayNameFromEmail(String email) {
-    final localPart = email.split('@').first.trim();
-    if (localPart.isEmpty) return 'USUARIO';
-    final cleaned = localPart.replaceAll(RegExp(r'[._-]+'), ' ');
-    return cleaned.toUpperCase();
   }
 
   void _logout() {
@@ -156,10 +151,10 @@ class _ScannerPageState extends State<ScannerPage>
       barrierDismissible: false,
       builder: (dialogContext) {
         return Dialog(
-          backgroundColor: const Color(0xFFFFF1CF),
+          backgroundColor: AppTheme.yellowField,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
-            side: const BorderSide(color: Color(0xFF1B305F)),
+            side: const BorderSide(color: AppTheme.blue),
           ),
           child: Padding(
             padding: const EdgeInsets.fromLTRB(14, 12, 14, 10),
@@ -170,7 +165,7 @@ class _ScannerPageState extends State<ScannerPage>
                 const Text(
                   'Escaneo completado',
                   style: TextStyle(
-                    color: Color(0xFF1B305F),
+                    color: AppTheme.blue,
                     fontWeight: FontWeight.w800,
                     fontSize: 17,
                   ),
@@ -197,7 +192,7 @@ class _ScannerPageState extends State<ScannerPage>
                     FilledButton(
                       onPressed: () => Navigator.of(dialogContext).pop(true),
                       style: FilledButton.styleFrom(
-                        backgroundColor: const Color(0xFF1B305F),
+                        backgroundColor: AppTheme.blue,
                         foregroundColor: Colors.white,
                       ),
                       child: const Text('Continuar'),
@@ -260,8 +255,8 @@ class _ScannerPageState extends State<ScannerPage>
       key: _scaffoldKey,
       appBar: AppBar(
         title: const Text('Escaneo'),
-        backgroundColor: const Color(0xFFF5BD28),
-        foregroundColor: const Color(0xFF1B305F),
+        backgroundColor: AppTheme.yellow,
+        foregroundColor: AppTheme.blue,
         actions: [
           _TorchActionButton(controller: widget.controller),
           IconButton(
@@ -359,7 +354,7 @@ class _ProfileDrawer extends StatelessWidget {
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [Color(0xFFFFF8E8), Color(0xFFF3DEAA)],
+              colors: [AppTheme.yellowLight, Color(0xFFF3DEAA)],
             ),
           ),
           child: Stack(
@@ -385,9 +380,9 @@ class _ProfileDrawer extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF5BD28),
+                      color: AppTheme.yellow,
                       borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: const Color(0xFF1B305F)),
+                      border: Border.all(color: AppTheme.blue),
                       boxShadow: const [
                         BoxShadow(
                           color: Color(0x331B305F),
@@ -402,10 +397,10 @@ class _ProfileDrawer extends StatelessWidget {
                           children: [
                             const CircleAvatar(
                               radius: 23,
-                              backgroundColor: Color(0xFF1B305F),
+                              backgroundColor: AppTheme.blue,
                               child: Icon(
                                 Icons.person_rounded,
-                                color: Color(0xFFFFF1CF),
+                                color: AppTheme.yellowField,
                                 size: 24,
                               ),
                             ),
@@ -419,7 +414,7 @@ class _ProfileDrawer extends StatelessWidget {
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
-                                      color: Color(0xFF1B305F),
+                                      color: AppTheme.blue,
                                       fontWeight: FontWeight.w800,
                                     ),
                                   ),
@@ -429,7 +424,7 @@ class _ProfileDrawer extends StatelessWidget {
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: const TextStyle(
-                                      color: Color(0xFF1B305F),
+                                      color: AppTheme.blue,
                                       fontWeight: FontWeight.w600,
                                       fontSize: 12,
                                     ),
@@ -456,13 +451,13 @@ class _ProfileDrawer extends StatelessWidget {
                               Icon(
                                 Icons.verified_user_outlined,
                                 size: 16,
-                                color: Color(0xFF1B305F),
+                                color: AppTheme.blue,
                               ),
                               SizedBox(width: 7),
                               Text(
                                 'Cuenta activa',
                                 style: TextStyle(
-                                  color: Color(0xFF1B305F),
+                                  color: AppTheme.blue,
                                   fontWeight: FontWeight.w700,
                                   fontSize: 12,
                                 ),
@@ -494,7 +489,7 @@ class _ProfileDrawer extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                              color: Color(0xFF1B305F),
+                              color: AppTheme.blue,
                               fontWeight: FontWeight.w700,
                               fontSize: 12,
                             ),
@@ -505,7 +500,7 @@ class _ProfileDrawer extends StatelessWidget {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
-                              color: Color(0xFF1B305F),
+                              color: AppTheme.blue,
                               fontWeight: FontWeight.w700,
                               fontSize: 12,
                             ),
@@ -588,12 +583,12 @@ class _DrawerSectionTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        Icon(icon, size: 18, color: const Color(0xFF1B305F)),
+        Icon(icon, size: 18, color: AppTheme.blue),
         const SizedBox(width: 7),
         Text(
           title,
           style: const TextStyle(
-            color: Color(0xFF1B305F),
+            color: AppTheme.blue,
             fontWeight: FontWeight.w800,
             letterSpacing: 0.2,
           ),
@@ -622,13 +617,13 @@ class _DrawerSwitchTile extends StatelessWidget {
       dense: true,
       contentPadding: EdgeInsets.zero,
       visualDensity: const VisualDensity(horizontal: -2, vertical: -2),
-      activeThumbColor: const Color(0xFF1B305F),
+      activeThumbColor: AppTheme.blue,
       inactiveTrackColor: const Color(0x66A8B6CD),
-      secondary: Icon(icon, color: const Color(0xFF1B305F)),
+      secondary: Icon(icon, color: AppTheme.blue),
       title: Text(
         label,
         style: const TextStyle(
-          color: Color(0xFF1B305F),
+          color: AppTheme.blue,
           fontWeight: FontWeight.w700,
           fontSize: 13,
         ),
@@ -663,7 +658,7 @@ class _DrawerActionButton extends StatelessWidget {
             gradient: const LinearGradient(
               begin: Alignment.centerLeft,
               end: Alignment.centerRight,
-              colors: [Color(0xFF1B305F), Color(0xFF2B4C88)],
+              colors: [AppTheme.blue, AppTheme.blueMid],
             ),
             borderRadius: BorderRadius.circular(12),
             boxShadow: const [
@@ -783,11 +778,11 @@ class _CameraPreviewCard extends StatelessWidget {
           behavior: HitTestBehavior.opaque,
           child: Container(
             decoration: fullScreen
-                ? const BoxDecoration(color: Color(0xFFFFF2C8))
+                ? const BoxDecoration(color: AppTheme.yellowField)
                 : BoxDecoration(
                     borderRadius: BorderRadius.circular(6),
                     border: Border.all(
-                      color: const Color(0xFFF5BD28),
+                      color: AppTheme.yellow,
                       width: 2,
                     ),
                     boxShadow: const [
@@ -862,7 +857,7 @@ class _CameraPreviewCard extends StatelessWidget {
       child: Text(
         controller.status,
         style: const TextStyle(
-          color: Color(0xFF1B305F),
+          color: AppTheme.blue,
           fontWeight: FontWeight.w600,
         ),
       ),
@@ -945,9 +940,9 @@ class _ScanSummaryBox extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFE7A7),
+        color: AppTheme.yellowSoft,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFF1B305F)),
+        border: Border.all(color: AppTheme.blue),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -955,7 +950,7 @@ class _ScanSummaryBox extends StatelessWidget {
           Text(
             title,
             style: const TextStyle(
-              color: Color(0xFF1B305F),
+              color: AppTheme.blue,
               fontWeight: FontWeight.w800,
               fontSize: 12,
             ),
@@ -964,7 +959,7 @@ class _ScanSummaryBox extends StatelessWidget {
           SelectableText(
             value,
             style: const TextStyle(
-              color: Color(0xFF1B305F),
+              color: AppTheme.blue,
               fontWeight: FontWeight.w600,
               height: 1.25,
             ),
@@ -1090,7 +1085,7 @@ class _ScannerOverlay extends StatelessWidget {
                         gradient: LinearGradient(
                           colors: [
                             Color(0x00F5BD28),
-                            Color(0xFFF8CF6A),
+                            AppTheme.orangeWarm,
                             Color(0x00F5BD28),
                           ],
                         ),
@@ -1134,16 +1129,16 @@ class _CornerMarker extends StatelessWidget {
             decoration: BoxDecoration(
               border: Border(
                 left: isLeft
-                    ? const BorderSide(color: Color(0xFFF5BD28), width: 4)
+                    ? const BorderSide(color: AppTheme.yellow, width: 4)
                     : BorderSide.none,
                 right: !isLeft
-                    ? const BorderSide(color: Color(0xFFF5BD28), width: 4)
+                    ? const BorderSide(color: AppTheme.yellow, width: 4)
                     : BorderSide.none,
                 top: isTop
-                    ? const BorderSide(color: Color(0xFFF5BD28), width: 4)
+                    ? const BorderSide(color: AppTheme.yellow, width: 4)
                     : BorderSide.none,
                 bottom: !isTop
-                    ? const BorderSide(color: Color(0xFFF5BD28), width: 4)
+                    ? const BorderSide(color: AppTheme.yellow, width: 4)
                     : BorderSide.none,
               ),
               borderRadius: BorderRadius.only(
@@ -1206,14 +1201,14 @@ class _ScanActionButton extends StatelessWidget {
     final isConfirmActive = _confirm && isEnabled;
     final foregroundColor = isConfirmActive
         ? Colors.white
-        : const Color(0xFF142A54);
+        : AppTheme.blueDark;
     final backgroundColor = isConfirmActive
-        ? const Color(0xFF2B6FC4)
+        ? AppTheme.confirmBlue
         : _primary
         ? const Color(0xFFFFCD45)
         : const Color(0xFFFFF5DA);
     final borderColor = _confirm
-        ? (isEnabled ? const Color(0xFF235DA5) : const Color(0x6688AEDD))
+        ? (isEnabled ? AppTheme.confirmBlueDark : const Color(0x6688AEDD))
         : const Color(0xB3142A54);
     final buttonStyle = OutlinedButton.styleFrom(
       foregroundColor: foregroundColor,
@@ -1272,8 +1267,8 @@ class _OutsideRoiMaskPainter extends CustomPainter {
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
         colors: [
-          const Color(0xFFFFF8E8).withValues(alpha: overlayOpacity),
-          const Color(0xFFF8CF6A).withValues(alpha: overlayOpacity),
+          AppTheme.yellowLight.withValues(alpha: overlayOpacity),
+          AppTheme.orangeWarm.withValues(alpha: overlayOpacity),
         ],
       ).createShader(Offset.zero & size);
     final clearPaint = Paint()..blendMode = BlendMode.clear;
