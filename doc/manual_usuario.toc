@@ -1,0 +1,14 @@
+\contentsline {section}{\numberline {1}Introducci\'on}{2}{section.1}%
+\contentsline {section}{\numberline {2}Requisitos}{2}{section.2}%
+\contentsline {section}{\numberline {3}Inicio de sesi\'on}{2}{section.3}%
+\contentsline {paragraph}{Ingreso con huella}{2}{section*.2}%
+\contentsline {section}{\numberline {4}Pantalla de escaneo}{2}{section.4}%
+\contentsline {paragraph}{Nota}{2}{section*.3}%
+\contentsline {section}{\numberline {5}Escaneo con c\'amara}{2}{section.5}%
+\contentsline {section}{\numberline {6}Escaneo desde galer\'ia}{3}{section.6}%
+\contentsline {section}{\numberline {7}Confirmaci\'on de datos}{3}{section.7}%
+\contentsline {paragraph}{Validaciones}{3}{section*.4}%
+\contentsline {section}{\numberline {8}Ayuda OCR}{3}{section.8}%
+\contentsline {section}{\numberline {9}Guardar el registro}{3}{section.9}%
+\contentsline {section}{\numberline {10}Perfil y seguridad}{4}{section.10}%
+\contentsline {section}{\numberline {11}Soluci\'on de problemas}{4}{section.11}%

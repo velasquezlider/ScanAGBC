@@ -1,0 +1,110 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{hyperref}
+\usepackage{enumitem}
+
+\title{Manual de Usuario: ScanAGBC}
+\date{}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\newpage
+
+\section{Introducci\'on}
+ScanAGBC es una aplicaci\'on m\'ovil para registrar env\'ios mediante lectura de c\'odigo de barras y OCR. El flujo principal es: iniciar sesi\'on, escanear, confirmar datos y guardar.
+
+\section{Requisitos}
+\begin{itemize}[leftmargin=*]
+  \item Credenciales de acceso (correo institucional y contrase\~na).
+  \item Permisos de c\'amara y galer\'ia (para escaneo desde fotos).
+  \item Conexi\'on a la red donde est\'a la base de datos.
+\end{itemize}
+
+\section{Inicio de sesi\'on}
+\begin{enumerate}[leftmargin=*]
+  \item Ingrese su correo institucional.
+  \item Ingrese su contrase\~na.
+  \item Presione \textbf{Iniciar sesi\'on}.
+\end{enumerate}
+
+\paragraph{Ingreso con huella}
+Si tiene la sesi\'on recordada y la huella est\'a habilitada en su perfil, puede ingresar con el bot\'on de huella. La app tambi\'en puede abrir el esc\'aner de forma autom\'atica cuando la huella est\'a disponible.
+
+\section{Pantalla de escaneo}
+En la pantalla principal ver\'a la previsualizaci\'on de la c\'amara y los botones de acci\'on:
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Galer\'ia}: escanear desde una imagen guardada.
+  \item \textbf{C\'amara}: iniciar la c\'amara y escanear.
+  \item \textbf{Confirmar}: abrir la pantalla de confirmaci\'on si ya hay lectura.
+  \item \textbf{Linterna}: en la barra superior para encender/apagar el flash.
+\end{itemize}
+
+\paragraph{Nota}
+Si la c\'amara no est\'a lista, toque la vista previa para inicializarla.
+
+\section{Escaneo con c\'amara}
+\begin{enumerate}[leftmargin=*]
+  \item Presione el bot\'on de c\'amara.
+  \item Espere a que termine el escaneo.
+  \item Revise el resumen (c\'odigo de barras y texto OCR).
+  \item Presione \textbf{Continuar} para ir a confirmaci\'on.
+\end{enumerate}
+
+\section{Escaneo desde galer\'ia}
+\begin{enumerate}[leftmargin=*]
+  \item Presione \textbf{Galer\'ia} y seleccione una imagen.
+  \item \textbf{Paso 1}: marque el \`area del c\'odigo de barras.
+  \item \textbf{Paso 2}: marque el \`area del texto OCR.
+  \item Presione \textbf{Confirmar} para procesar el escaneo.
+  \item Si el escaneo es correcto, presione \textbf{Continuar}.
+\end{enumerate}
+
+\section{Confirmaci\'on de datos}
+En la pantalla de confirmaci\'on revise y complete los campos:
+\begin{itemize}[leftmargin=*]
+  \item C\'odigo de barras.
+  \item Nombre.
+  \item Tel\'efono (opcional).
+  \item Ciudad.
+  \item Tipo (PP, PG, SOBRE).
+  \item Aduana (s\'i/no).
+  \item Ventanilla.
+  \item Zona.
+  \item Peso (manual).
+\end{itemize}
+
+\paragraph{Validaciones}
+La app exige c\'odigo de barras, nombre, zona, ventanilla y peso. El peso debe ser num\'erico.
+
+\section{Ayuda OCR}
+\begin{itemize}[leftmargin=*]
+  \item Cuando el teclado est\'a abierto, use el bot\'on \textbf{OCR} para mostrar sugerencias.
+  \item Toque un token para agregarlo al campo activo.
+  \item En \textbf{Ver OCR completo} puede revisar el texto OCR total.
+\end{itemize}
+
+\section{Guardar el registro}
+\begin{enumerate}[leftmargin=*]
+  \item Presione el bot\'on de \textbf{Confirmar} (icono de check).
+  \item Revise el resumen y seleccione \textbf{Guardar}.
+  \item Si el guardado es exitoso, volver\'a a la pantalla de escaneo.
+\end{enumerate}
+
+\section{Perfil y seguridad}
+Abra el perfil con el icono de usuario (arriba a la derecha):
+\begin{itemize}[leftmargin=*]
+  \item \textbf{Recordar sesi\'on}: guarda su correo para ingreso r\'apido.
+  \item \textbf{Usar huella}: habilita autenticaci\'on biom\'etrica si el dispositivo lo permite.
+  \item \textbf{Cerrar sesi\'on}: regresa a la pantalla de login.
+\end{itemize}
+
+\section{Soluci\'on de problemas}
+\begin{itemize}[leftmargin=*]
+  \item \textbf{No aparece la c\'amara}: toque la vista previa o revise permisos.
+  \item \textbf{No detecta datos}: ajuste el encuadre o use recortes desde galer\'ia.
+  \item \textbf{Error al guardar}: verifique conexi\'on a la base de datos.
+  \item \textbf{No puedo ingresar}: revise correo/contrase\~na o conectividad.
+\end{itemize}
+
+\end{document}
