@@ -67,7 +67,7 @@ class PostgresScanRepository implements ScanRepository {
         storedHash.startsWith(r'$2y$')) {
       return BCrypt.checkpw(password, storedHash);
     }
-    return storedHash == password;
+    return false;
   }
 
   @override
