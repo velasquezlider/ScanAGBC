@@ -10,7 +10,6 @@ class SessionSecurityService {
 
   static const _sessionEmailKey = 'session_email';
   static const _biometricEnabledKey = 'biometric_enabled';
-  static const _rememberPromptShownKey = 'remember_prompt_shown';
 
   final FlutterSecureStorage _storage;
 
@@ -39,15 +38,4 @@ class SessionSecurityService {
     );
   }
 
-  Future<bool> isRememberPromptShown() async {
-    final value = await _storage.read(key: _rememberPromptShownKey);
-    return value == 'true';
-  }
-
-  Future<void> setRememberPromptShown(bool shown) {
-    return _storage.write(
-      key: _rememberPromptShownKey,
-      value: shown ? 'true' : 'false',
-    );
-  }
 }

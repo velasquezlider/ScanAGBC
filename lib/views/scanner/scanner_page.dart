@@ -128,14 +128,13 @@ class _ScannerPageState extends State<ScannerPage>
     final image = await _imagePicker.pickImage(source: ImageSource.gallery);
     if (image == null || !mounted) return;
 
-    final hasSelection =
-        await Navigator.of(context).push<GalleryDualRoiSelection>(
+    final hasSelection = await Navigator.of(context).push<bool>(
           MaterialPageRoute(
             builder: (_) =>
                 GalleryRoiPage(imagePath: image.path, controller: controller),
           ),
-        ) !=
-        null;
+        ) ==
+        true;
     if (!hasSelection || !mounted) return;
     await _openScanConfirmPage();
   }

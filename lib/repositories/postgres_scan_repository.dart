@@ -36,56 +36,6 @@ class PostgresScanRepository implements ScanRepository {
 
   Future<void> _ensureSchema() async {
     if (_schemaReady) return;
-    final conn = await _getConnection();
-
-    await conn.query('''
-      CREATE TABLE IF NOT EXISTS ocr_records (
-        id SERIAL PRIMARY KEY,
-        user_id BIGINT NOT NULL,
-        name VARCHAR(255),
-        address TEXT,
-        phone VARCHAR(50),
-        ciudad VARCHAR(120),
-        zona TEXT,
-        aduana BOOLEAN DEFAULT FALSE,
-        code VARCHAR(100),
-        estado INTEGER,
-        ventanilla_id INTEGER,
-        weight VARCHAR(100),
-        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-      )
-    ''');
-
-    await conn.query('''
-      ALTER TABLE ocr_records
-      DROP COLUMN IF EXISTS original_text
-    ''');
-
-    await conn.query('''
-      ALTER TABLE ocr_records
-      ADD COLUMN IF NOT EXISTS estado INTEGER
-    ''');
-
-    await conn.query('''
-      ALTER TABLE ocr_records
-      ADD COLUMN IF NOT EXISTS ventanilla_id INTEGER
-    ''');
-
-    await conn.query('''
-      ALTER TABLE ocr_records
-      ADD COLUMN IF NOT EXISTS ciudad VARCHAR(120)
-    ''');
-
-    await conn.query('''
-      ALTER TABLE ocr_records
-      ADD COLUMN IF NOT EXISTS zona TEXT
-    ''');
-
-    await conn.query('''
-      ALTER TABLE ocr_records
-      ADD COLUMN IF NOT EXISTS aduana BOOLEAN DEFAULT FALSE
-    ''');
 
     _schemaReady = true;
   }
@@ -403,33 +353,4 @@ class PostgresScanRepository implements ScanRepository {
         .toList();
   }
 
-  @override
-  Future<List<ScanResult>> getAll() async {
-    await _ensureSchema();
-    final conn = await _getConnection();
-
-    final rows = await conn.query('''
-      SELECT code, name, phone, ciudad, zona, aduana, ventanilla_id, created_at
-      FROM ocr_records
-      ORDER BY created_at DESC
-    ''');
-
-    return rows.map((row) {
-      final createdAt = row[7];
-      return ScanResult(
-        barcodeText: (row[0] as String?) ?? '',
-        nombre: (row[1] as String?) ?? '',
-        telefono: (row[2] as String?) ?? '',
-        peso: 0,
-        ciudad: (row[3] as String?) ?? '',
-        zona: (row[4] as String?) ?? '',
-        aduana: (row[5] as bool?) ?? false,
-        ventanillaId: (row[6] as num?)?.toInt() ?? _defaultVentanillaId,
-        ventanillaNombre: '',
-        tipoDocumento: '',
-        observaciones: '',
-        createdAt: createdAt is DateTime ? createdAt.toLocal() : DateTime.now(),
-      );
-    }).toList();
-  }
 }

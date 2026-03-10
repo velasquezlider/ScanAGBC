@@ -6,16 +6,6 @@ import 'package:image_picker/image_picker.dart';
 
 import '../../controllers/scanner_controller.dart';
 
-class GalleryDualRoiSelection {
-  const GalleryDualRoiSelection({
-    required this.barcodeRoi,
-    required this.ocrRoi,
-  });
-
-  final Rect barcodeRoi;
-  final Rect ocrRoi;
-}
-
 enum _CropTarget { barcode, ocr }
 
 enum _SelectionDragMode {
@@ -289,9 +279,7 @@ class _GalleryRoiPageState extends State<GalleryRoiPage> {
     );
 
     if (continueToConfirm == true && mounted) {
-      Navigator.of(
-        context,
-      ).pop(GalleryDualRoiSelection(barcodeRoi: barcodeRoi, ocrRoi: ocrRoi));
+      Navigator.of(context).pop(true);
     }
   }
 

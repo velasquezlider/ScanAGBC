@@ -42,7 +42,6 @@ class ScannerController extends ChangeNotifier {
   String get ocrResult => _ocrResult;
   String get status => _status;
   ScannedFichaData? get lastData => _lastData;
-  bool get hasScanData => _lastData != null;
   bool get hasDetectedContent =>
       _barcodeResult != 'Sin detectar' || _ocrResult != 'Sin detectar';
   bool get cameraReady =>
@@ -168,14 +167,6 @@ class ScannerController extends ChangeNotifier {
       _isProcessing = false;
       _notifyScanUi();
     }
-  }
-
-  void clearScanData() {
-    _barcodeResult = 'Sin detectar';
-    _ocrResult = 'Sin detectar';
-    _lastData = null;
-    _status = 'Resultados limpiados. Lista la ficha para un nuevo escaneo.';
-    _notifyScanUi();
   }
 
   Future<void> _scanFromImagePath(
