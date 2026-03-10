@@ -10,15 +10,12 @@ class ScanConfirmFieldsSection extends StatelessWidget {
     required this.nombreController,
     required this.telefonoController,
     required this.zonaController,
-    required this.observacionesController,
     required this.pesoController,
     required this.barcodeFocusNode,
     required this.nombreFocusNode,
     required this.telefonoFocusNode,
     required this.zonaFocusNode,
-    required this.observacionesFocusNode,
     required this.pesoFocusNode,
-    required this.clasificacion,
     required this.selectedCiudad,
     required this.selectedTipoDocumento,
     required this.isAduana,
@@ -35,7 +32,6 @@ class ScanConfirmFieldsSection extends StatelessWidget {
     this.nombreFieldKey,
     this.telefonoFieldKey,
     this.zonaFieldKey,
-    this.observacionesFieldKey,
     this.pesoFieldKey,
   });
 
@@ -43,15 +39,12 @@ class ScanConfirmFieldsSection extends StatelessWidget {
   final TextEditingController nombreController;
   final TextEditingController telefonoController;
   final TextEditingController zonaController;
-  final TextEditingController observacionesController;
   final TextEditingController pesoController;
   final FocusNode barcodeFocusNode;
   final FocusNode nombreFocusNode;
   final FocusNode telefonoFocusNode;
   final FocusNode zonaFocusNode;
-  final FocusNode observacionesFocusNode;
   final FocusNode pesoFocusNode;
-  final String clasificacion;
   final String selectedCiudad;
   final String selectedTipoDocumento;
   final bool isAduana;
@@ -68,7 +61,6 @@ class ScanConfirmFieldsSection extends StatelessWidget {
   final Key? nombreFieldKey;
   final Key? telefonoFieldKey;
   final Key? zonaFieldKey;
-  final Key? observacionesFieldKey;
   final Key? pesoFieldKey;
 
   @override
@@ -162,27 +154,9 @@ class ScanConfirmFieldsSection extends StatelessWidget {
             focusNode: zonaFocusNode,
             textInputAction: TextInputAction.next,
             onEditingComplete: () {
-              if (clasificacion == 'ORDINARIO') {
-                observacionesFocusNode.requestFocus();
-              } else {
-                pesoFocusNode.requestFocus();
-              }
+              pesoFocusNode.requestFocus();
             },
           ),
-          if (clasificacion == 'ORDINARIO') ...[
-            const SizedBox(height: 10),
-            ScanConfirmInfoField(
-              key: observacionesFieldKey,
-              label: 'Observaciones',
-              icon: Icons.note_alt_outlined,
-              controller: observacionesController,
-              focusNode: observacionesFocusNode,
-              textInputAction: TextInputAction.next,
-              onEditingComplete: () {
-                pesoFocusNode.requestFocus();
-              },
-            ),
-          ],
           const SizedBox(height: 10),
           ScanConfirmInfoField(
             key: pesoFieldKey,
