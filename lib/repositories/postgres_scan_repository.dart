@@ -12,7 +12,6 @@ class PostgresScanRepository implements ScanRepository {
 
   final PostgresConfig config;
   PostgreSQLConnection? _connection;
-  bool _schemaReady = false;
   static const int _estadoId = 25;
   static const int _defaultVentanillaId = 1;
 
@@ -34,15 +33,8 @@ class PostgresScanRepository implements ScanRepository {
     return connection;
   }
 
-  Future<void> _ensureSchema() async {
-    if (_schemaReady) return;
-
-    _schemaReady = true;
-  }
-
   @override
   Future<bool> authenticateUser(UserCredentials credentials) async {
-    await _ensureSchema();
     final conn = await _getConnection();
     final email = credentials.email.trim().toLowerCase();
     final password = credentials.password.trim();
@@ -80,7 +72,6 @@ class PostgresScanRepository implements ScanRepository {
 
   @override
   Future<void> saveScan(ScanResult result) async {
-    await _ensureSchema();
     final conn = await _getConnection();
     final codePrefix = _barcodePrefix(result.barcodeText);
     await _savePackageTypeRecord(
@@ -296,7 +287,6 @@ class PostgresScanRepository implements ScanRepository {
 
   @override
   Future<List<VentanillaOption>> getVentanillas() async {
-    await _ensureSchema();
     final conn = await _getConnection();
     final tableNames = await _getPublicTableNames(conn);
     final ventanillasTable = _pickExistingTable(tableNames, const [
