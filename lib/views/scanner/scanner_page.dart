@@ -717,6 +717,7 @@ class _ScannerBody extends StatelessWidget {
         _CameraPreviewCard(
           controller: controller,
           lineAnimation: lineAnimation,
+          onScan: onScanFromCamera,
           fullScreen: true,
         ),
         Positioned(
@@ -755,17 +756,18 @@ class _CameraPreviewCard extends StatelessWidget {
   const _CameraPreviewCard({
     required this.controller,
     required this.lineAnimation,
+    required this.onScan,
     this.fullScreen = false,
   });
 
   final ScannerController controller;
   final Animation<double> lineAnimation;
+  final Future<void> Function() onScan;
   final bool fullScreen;
 
   Future<void> _handlePreviewTap() async {
-    if (!controller.cameraReady && !controller.initializingCamera) {
-      await controller.initCamera();
-    }
+    if (controller.isProcessing) return;
+    await onScan();
   }
 
   @override
