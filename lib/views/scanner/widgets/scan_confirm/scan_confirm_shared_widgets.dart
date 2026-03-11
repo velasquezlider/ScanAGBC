@@ -4,6 +4,7 @@ import '../../../../theme/app_theme.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../models/ventanilla_option.dart';
+import '../../../../utils/app_strings.dart';
 
 class ScanConfirmSectionCard extends StatelessWidget {
   const ScanConfirmSectionCard({super.key, required this.child});
@@ -39,7 +40,7 @@ class ScanConfirmCityDropdownField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return _SelectorFieldContainer(
-      label: 'Ciudad',
+      label: AppStrings.labelCiudad,
       icon: Icons.location_city_outlined,
       child: _SelectorButton(
         text: value,
@@ -169,7 +170,7 @@ class ScanConfirmVentanillaDropdownField extends StatelessWidget {
         .firstWhere((label) => label != null, orElse: () => null);
 
     return _SelectorFieldContainer(
-      label: 'Ventanilla',
+      label: AppStrings.labelVentanilla,
       icon: Icons.meeting_room_outlined,
       highlightError: highlightError,
       child: loading
@@ -187,7 +188,7 @@ class ScanConfirmVentanillaDropdownField extends StatelessWidget {
               ),
             )
           : _SelectorButton(
-              text: selectedLabel ?? 'SELECCIONA VENTANILLA',
+              text: selectedLabel ?? AppStrings.hintSelectVentanilla,
               borderColor: _resolveFieldBorderColor(
                 highlightError: highlightError,
               ),

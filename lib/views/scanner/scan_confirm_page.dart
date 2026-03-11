@@ -7,6 +7,8 @@ import '../../models/scanned_ficha_data.dart';
 import '../../models/ventanilla_option.dart';
 import '../../repositories/scan_repository.dart';
 import '../../theme/app_theme.dart';
+import '../../utils/app_strings.dart';
+import '../../utils/scan_confirm_validator.dart';
 import 'widgets/scan_confirm/scan_confirm_fields_section.dart';
 import 'widgets/scan_confirm/scan_confirm_header_card.dart';
 import 'widgets/scan_confirm/scan_confirm_keyboard_overlay.dart';
@@ -268,7 +270,7 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
 
     final prefix = trimmed[0].toUpperCase();
     if (prefix == 'R') return 'PAQUETE CERTIFICADO';
-    if (prefix == 'U' || prefix == 'L') return 'ORDINARIO';
+    if (prefix == 'U' || prefix == 'L') return 'PAQUETE ORDINARIO';
     return 'SIN CLASIFICAR';
   }
 
@@ -407,6 +409,22 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
     _scheduleEnsureFieldVisible(field, immediate: true);
   }
 
+  _TargetField? _targetFieldFromKey(String? key) {
+    switch (key) {
+      case ScanConfirmFieldKeys.ventanilla:
+        return _TargetField.ventanilla;
+      case ScanConfirmFieldKeys.barcode:
+        return _TargetField.barcode;
+      case ScanConfirmFieldKeys.nombre:
+        return _TargetField.nombre;
+      case ScanConfirmFieldKeys.zona:
+        return _TargetField.zona;
+      case ScanConfirmFieldKeys.peso:
+        return _TargetField.peso;
+    }
+    return null;
+  }
+
   void _appendToken(String token) {
     final state = _overlayState.value;
     final controller = _controllerFor(state.activeField);
@@ -484,61 +502,36 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
     final header = _headerState.value;
     final fields = _fieldsState.value;
 
-    final selectedVentanillaId = fields.selectedVentanillaId;
-    if (selectedVentanillaId == null) {
-      return const _ValidationResult.error(
-        'Selecciona una ventanilla.',
-        targetField: _TargetField.ventanilla,
-      );
-    }
-
     final barcode = _barcodeController.text.trim().toUpperCase();
-    if (barcode.isEmpty) {
-      return const _ValidationResult.error(
-        'El codigo de barras es obligatorio.',
-        targetField: _TargetField.barcode,
-      );
-    }
-
     final nombre = _nombreController.text.trim().toUpperCase();
-    if (nombre.isEmpty) {
-      return const _ValidationResult.error(
-        'El nombre es obligatorio.',
-        targetField: _TargetField.nombre,
-      );
-    }
-
     final telefono = _telefonoController.text.trim().replaceAll(
       RegExp(r'\D'),
       '',
     );
     final zona = _zonaController.text.trim().toUpperCase();
     const observaciones = '';
-
-    if (zona.isEmpty) {
-      return const _ValidationResult.error(
-        'La zona es obligatoria.',
-        targetField: _TargetField.zona,
-      );
-    }
-
     final pesoRaw = _pesoController.text.trim();
-    if (pesoRaw.isEmpty) {
-      return const _ValidationResult.error(
-        'El peso es obligatorio.',
-        targetField: _TargetField.peso,
+    final selectedVentanillaId = fields.selectedVentanillaId;
+    final validation = ScanConfirmValidator.validate(
+      ventanillaId: selectedVentanillaId,
+      barcode: barcode,
+      nombre: nombre,
+      zona: zona,
+      pesoRaw: pesoRaw,
+    );
+    if (!validation.isValid) {
+      return _ValidationResult.error(
+        validation.errorMessage ?? AppStrings.errorPesoNumeric,
+        targetField: _targetFieldFromKey(validation.fieldKey),
       );
     }
-    final peso = double.tryParse(pesoRaw.replaceAll(',', '.'));
-    if (peso == null) {
-      return const _ValidationResult.error(
-        'El peso debe ser numerico.',
-        targetField: _TargetField.peso,
-      );
-    }
+    final peso = validation.peso ?? 0;
+    final ventanillaId =
+        selectedVentanillaId ??
+        (throw StateError('Ventanilla requerida para guardar.'));
 
     final ventanillaNombre = _selectedVentanillaNombre(
-      selectedVentanillaId,
+      ventanillaId,
       fields.ventanillas,
     );
 
@@ -551,7 +544,7 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
         ciudad: fields.selectedCiudad,
         zona: zona,
         aduana: fields.isAduana,
-        ventanillaId: selectedVentanillaId,
+        ventanillaId: ventanillaId,
         ventanillaNombre: ventanillaNombre,
         tipoDocumento: header.selectedTipoDocumento,
         observaciones: observaciones,

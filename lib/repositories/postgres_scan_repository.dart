@@ -1,5 +1,6 @@
-import 'package:postgres/postgres.dart';
 import 'package:bcrypt/bcrypt.dart';
+import 'package:flutter/foundation.dart';
+import 'package:postgres/postgres.dart';
 
 import '../config/postgres_config.dart';
 import '../models/scan_result.dart';
@@ -143,6 +144,10 @@ class PostgresScanRepository implements ScanRepository {
     }
     return int.tryParse(normalized);
   }
+
+  @visibleForTesting
+  int? normalizePhoneForIntegerColumnForTest(String? digits) =>
+      _normalizePhoneForIntegerColumn(digits);
 
   Future<Set<String>> _getPublicTableNames(PostgreSQLConnection conn) async {
     final rows = await conn.query('''

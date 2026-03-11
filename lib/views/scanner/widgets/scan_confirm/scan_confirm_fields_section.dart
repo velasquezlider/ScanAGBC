@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../../../../models/ventanilla_option.dart';
+import '../../../../utils/app_strings.dart';
 import 'scan_confirm_shared_widgets.dart';
 
 class ScanConfirmFieldsSection extends StatelessWidget {
@@ -83,7 +84,7 @@ class ScanConfirmFieldsSection extends StatelessWidget {
               final hasValue = value.text.trim().isNotEmpty;
               return ScanConfirmInfoField(
                 key: barcodeFieldKey,
-                label: 'Codigo de barras',
+                label: AppStrings.labelBarcode,
                 icon: Icons.qr_code_2_rounded,
                 controller: barcodeController,
                 focusNode: barcodeFocusNode,
@@ -102,7 +103,7 @@ class ScanConfirmFieldsSection extends StatelessWidget {
               final hasValue = value.text.trim().isNotEmpty;
               return ScanConfirmInfoField(
                 key: nombreFieldKey,
-                label: 'Nombre',
+                label: AppStrings.labelNombre,
                 icon: Icons.badge_outlined,
                 controller: nombreController,
                 focusNode: nombreFocusNode,
@@ -117,7 +118,7 @@ class ScanConfirmFieldsSection extends StatelessWidget {
           const SizedBox(height: 10),
           ScanConfirmInfoField(
             key: telefonoFieldKey,
-            label: 'Telefono',
+            label: AppStrings.labelTelefono,
             icon: Icons.phone_outlined,
             controller: telefonoController,
             focusNode: telefonoFocusNode,
@@ -142,7 +143,7 @@ class ScanConfirmFieldsSection extends StatelessWidget {
             valueListenable: tipoDocumentoListenable,
             builder: (context, value, _) {
               return ScanConfirmStringDropdownField(
-                label: 'Tipo',
+                label: AppStrings.labelTipo,
                 icon: Icons.category_outlined,
                 value: value,
                 options: tipoDocumentoOpciones,
@@ -155,7 +156,7 @@ class ScanConfirmFieldsSection extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           ScanConfirmBooleanDropdownField(
-            label: 'Aduana',
+            label: AppStrings.labelAduana,
             icon: Icons.gavel_outlined,
             value: isAduana,
             onChanged: (value) {
@@ -182,7 +183,7 @@ class ScanConfirmFieldsSection extends StatelessWidget {
               final hasValue = value.text.trim().isNotEmpty;
               return ScanConfirmInfoField(
                 key: zonaFieldKey,
-                label: 'Zona',
+                label: AppStrings.labelZona,
                 icon: Icons.map_outlined,
                 controller: zonaController,
                 focusNode: zonaFocusNode,
@@ -201,7 +202,7 @@ class ScanConfirmFieldsSection extends StatelessWidget {
               final hasValue = value.text.trim().isNotEmpty;
               return ScanConfirmInfoField(
                 key: pesoFieldKey,
-                label: 'Peso (manual)',
+                label: AppStrings.labelPesoManual,
                 icon: Icons.monitor_weight_outlined,
                 controller: pesoController,
                 focusNode: pesoFocusNode,

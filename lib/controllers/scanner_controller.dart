@@ -658,6 +658,13 @@ class ScannerController extends ChangeNotifier {
     return digits;
   }
 
+  @visibleForTesting
+  String? extractPhoneForTest(String text) => _extractPhone(text);
+
+  @visibleForTesting
+  String? extractLikelyNameForTest(List<String> lines) =>
+      _extractLikelyName(lines);
+
   static const List<String> _nameContextStopwords = [
     'nombre',
     'destinatario',
