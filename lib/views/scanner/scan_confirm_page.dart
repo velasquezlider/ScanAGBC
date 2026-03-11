@@ -52,8 +52,10 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
   final GlobalKey _zonaFieldKey = GlobalKey();
   final GlobalKey _pesoFieldKey = GlobalKey();
 
-  late final ValueNotifier<_ScanConfirmFormState> _formState;
+  late final ValueNotifier<_ScanConfirmHeaderState> _headerState;
+  late final ValueNotifier<_ScanConfirmFieldsState> _fieldsState;
   late final ValueNotifier<_ScanConfirmOverlayState> _overlayState;
+  late final ValueNotifier<String> _tipoDocumentoNotifier;
 
   double _lastKeyboardInset = 0;
   int _focusScrollRequestId = 0;
@@ -93,11 +95,16 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
     _zonaFocusNode = FocusNode();
     _pesoFocusNode = FocusNode();
 
-    _formState = ValueNotifier<_ScanConfirmFormState>(
-      _ScanConfirmFormState(
+    _headerState = ValueNotifier<_ScanConfirmHeaderState>(
+      _ScanConfirmHeaderState(
         clasificacion: _clasificacionFromBarcode(_barcodeController.text),
-        selectedCiudad: 'LA PAZ',
         selectedTipoDocumento: 'PP',
+      ),
+    );
+    _tipoDocumentoNotifier = ValueNotifier<String>('PP');
+    _fieldsState = ValueNotifier<_ScanConfirmFieldsState>(
+      _ScanConfirmFieldsState(
+        selectedCiudad: 'LA PAZ',
         isAduana: false,
         loadingVentanillas: true,
         ventanillas: const [],
@@ -148,7 +155,9 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
     _zonaFocusNode.dispose();
     _pesoFocusNode.dispose();
 
-    _formState.dispose();
+    _headerState.dispose();
+    _tipoDocumentoNotifier.dispose();
+    _fieldsState.dispose();
     _overlayState.dispose();
     _scrollController.dispose();
     super.dispose();
@@ -195,11 +204,11 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
   }
 
   Future<void> _loadVentanillas() async {
-    _updateFormState((state) => state.copyWith(loadingVentanillas: true));
+    _updateFieldsState((state) => state.copyWith(loadingVentanillas: true));
     try {
       final options = await widget.scanRepository.getVentanillas();
       if (!mounted) return;
-      _updateFormState((state) {
+      _updateFieldsState((state) {
         final currentSelected = state.selectedVentanillaId;
         final hasCurrent =
             currentSelected != null &&
@@ -212,7 +221,7 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
       });
     } catch (_) {
       if (!mounted) return;
-      _updateFormState(
+      _updateFieldsState(
         (state) => state.copyWith(
           loadingVentanillas: false,
           ventanillas: const [],
@@ -222,13 +231,25 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
     }
   }
 
-  void _updateFormState(
-    _ScanConfirmFormState Function(_ScanConfirmFormState current) updater,
+  void _updateHeaderState(
+    _ScanConfirmHeaderState Function(_ScanConfirmHeaderState current) updater,
   ) {
-    final current = _formState.value;
+    final current = _headerState.value;
     final next = updater(current);
     if (next == current) return;
-    _formState.value = next;
+    _headerState.value = next;
+    if (_tipoDocumentoNotifier.value != next.selectedTipoDocumento) {
+      _tipoDocumentoNotifier.value = next.selectedTipoDocumento;
+    }
+  }
+
+  void _updateFieldsState(
+    _ScanConfirmFieldsState Function(_ScanConfirmFieldsState current) updater,
+  ) {
+    final current = _fieldsState.value;
+    final next = updater(current);
+    if (next == current) return;
+    _fieldsState.value = next;
   }
 
   void _updateOverlayState(
@@ -254,7 +275,7 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
     final nextClasificacion = _clasificacionFromBarcode(
       _barcodeController.text,
     );
-    _updateFormState((state) {
+    _updateHeaderState((state) {
       if (state.clasificacion == nextClasificacion) return state;
       return state.copyWith(clasificacion: nextClasificacion);
     });
@@ -428,9 +449,10 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
   }
 
   _ValidationResult _validateAndBuildResult() {
-    final state = _formState.value;
+    final header = _headerState.value;
+    final fields = _fieldsState.value;
 
-    final selectedVentanillaId = state.selectedVentanillaId;
+    final selectedVentanillaId = fields.selectedVentanillaId;
     if (selectedVentanillaId == null) {
       return const _ValidationResult.error('Selecciona una ventanilla.');
     }
@@ -469,7 +491,7 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
 
     final ventanillaNombre = _selectedVentanillaNombre(
       selectedVentanillaId,
-      state.ventanillas,
+      fields.ventanillas,
     );
 
     return _ValidationResult.success(
@@ -478,12 +500,12 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
         nombre: nombre,
         telefono: telefono,
         peso: peso,
-        ciudad: state.selectedCiudad,
+        ciudad: fields.selectedCiudad,
         zona: zona,
-        aduana: state.isAduana,
+        aduana: fields.isAduana,
         ventanillaId: selectedVentanillaId,
         ventanillaNombre: ventanillaNombre,
-        tipoDocumento: state.selectedTipoDocumento,
+        tipoDocumento: header.selectedTipoDocumento,
         observaciones: observaciones,
         createdAt: DateTime.now(),
       ),
@@ -733,8 +755,8 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
                     padding: const EdgeInsets.fromLTRB(16, 14, 16, 240),
                     sliver: SliverList(
                       delegate: SliverChildListDelegate.fixed([
-                        ValueListenableBuilder<_ScanConfirmFormState>(
-                          valueListenable: _formState,
+                        ValueListenableBuilder<_ScanConfirmHeaderState>(
+                          valueListenable: _headerState,
                           builder: (context, state, _) {
                             return ScanConfirmHeaderCard(
                               tipoDocumento: state.selectedTipoDocumento,
@@ -744,8 +766,8 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
                         ),
                         const SizedBox(height: 12),
                         RepaintBoundary(
-                          child: ValueListenableBuilder<_ScanConfirmFormState>(
-                            valueListenable: _formState,
+                          child: ValueListenableBuilder<_ScanConfirmFieldsState>(
+                            valueListenable: _fieldsState,
                             builder: (context, state, _) {
                               return _buildFieldsBlock(state);
                             },
@@ -787,7 +809,7 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
     );
   }
 
-  Widget _buildFieldsBlock(_ScanConfirmFormState state) {
+  Widget _buildFieldsBlock(_ScanConfirmFieldsState state) {
     return ScanConfirmFieldsSection(
       barcodeController: _barcodeController,
       nombreController: _nombreController,
@@ -800,7 +822,7 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
       zonaFocusNode: _zonaFocusNode,
       pesoFocusNode: _pesoFocusNode,
       selectedCiudad: state.selectedCiudad,
-      selectedTipoDocumento: state.selectedTipoDocumento,
+      tipoDocumentoListenable: _tipoDocumentoNotifier,
       isAduana: state.isAduana,
       loadingVentanillas: state.loadingVentanillas,
       ventanillas: state.ventanillas,
@@ -808,18 +830,23 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
       departamentos: _departamentos,
       tipoDocumentoOpciones: _tipoDocumentoOpciones,
       onCiudadChanged: (value) {
-        _updateFormState((current) => current.copyWith(selectedCiudad: value));
+        _updateFieldsState(
+          (current) => current.copyWith(selectedCiudad: value),
+        );
       },
       onTipoDocumentoChanged: (value) {
-        _updateFormState(
+        if (_tipoDocumentoNotifier.value != value) {
+          _tipoDocumentoNotifier.value = value;
+        }
+        _updateHeaderState(
           (current) => current.copyWith(selectedTipoDocumento: value),
         );
       },
       onAduanaChanged: (value) {
-        _updateFormState((current) => current.copyWith(isAduana: value));
+        _updateFieldsState((current) => current.copyWith(isAduana: value));
       },
       onVentanillaChanged: (value) {
-        _updateFormState(
+        _updateFieldsState(
           (current) => current.copyWith(selectedVentanillaId: value),
         );
       },
@@ -832,39 +859,65 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
   }
 }
 
-class _ScanConfirmFormState {
-  const _ScanConfirmFormState({
+class _ScanConfirmHeaderState {
+  const _ScanConfirmHeaderState({
     required this.clasificacion,
-    required this.selectedCiudad,
     required this.selectedTipoDocumento,
+  });
+
+  final String clasificacion;
+  final String selectedTipoDocumento;
+
+  _ScanConfirmHeaderState copyWith({
+    String? clasificacion,
+    String? selectedTipoDocumento,
+  }) {
+    return _ScanConfirmHeaderState(
+      clasificacion: clasificacion ?? this.clasificacion,
+      selectedTipoDocumento:
+          selectedTipoDocumento ?? this.selectedTipoDocumento,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    return other is _ScanConfirmHeaderState &&
+        other.clasificacion == clasificacion &&
+        other.selectedTipoDocumento == selectedTipoDocumento;
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    clasificacion,
+    selectedTipoDocumento,
+  );
+}
+
+class _ScanConfirmFieldsState {
+  const _ScanConfirmFieldsState({
+    required this.selectedCiudad,
     required this.isAduana,
     required this.loadingVentanillas,
     required this.ventanillas,
     required this.selectedVentanillaId,
   });
 
-  final String clasificacion;
   final String selectedCiudad;
-  final String selectedTipoDocumento;
   final bool isAduana;
   final bool loadingVentanillas;
   final List<VentanillaOption> ventanillas;
   final int? selectedVentanillaId;
 
-  _ScanConfirmFormState copyWith({
-    String? clasificacion,
+  _ScanConfirmFieldsState copyWith({
     String? selectedCiudad,
-    String? selectedTipoDocumento,
     bool? isAduana,
     bool? loadingVentanillas,
     List<VentanillaOption>? ventanillas,
     Object? selectedVentanillaId = _ScanConfirmPageState._unset,
   }) {
-    return _ScanConfirmFormState(
-      clasificacion: clasificacion ?? this.clasificacion,
+    return _ScanConfirmFieldsState(
       selectedCiudad: selectedCiudad ?? this.selectedCiudad,
-      selectedTipoDocumento:
-          selectedTipoDocumento ?? this.selectedTipoDocumento,
       isAduana: isAduana ?? this.isAduana,
       loadingVentanillas: loadingVentanillas ?? this.loadingVentanillas,
       ventanillas: ventanillas ?? this.ventanillas,
@@ -877,10 +930,8 @@ class _ScanConfirmFormState {
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
-    return other is _ScanConfirmFormState &&
-        other.clasificacion == clasificacion &&
+    return other is _ScanConfirmFieldsState &&
         other.selectedCiudad == selectedCiudad &&
-        other.selectedTipoDocumento == selectedTipoDocumento &&
         other.isAduana == isAduana &&
         other.loadingVentanillas == loadingVentanillas &&
         listEquals(other.ventanillas, ventanillas) &&
@@ -889,9 +940,7 @@ class _ScanConfirmFormState {
 
   @override
   int get hashCode => Object.hash(
-    clasificacion,
     selectedCiudad,
-    selectedTipoDocumento,
     isAduana,
     loadingVentanillas,
     Object.hashAll(ventanillas),

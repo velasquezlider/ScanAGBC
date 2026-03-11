@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../../../models/ventanilla_option.dart';
@@ -17,7 +18,7 @@ class ScanConfirmFieldsSection extends StatelessWidget {
     required this.zonaFocusNode,
     required this.pesoFocusNode,
     required this.selectedCiudad,
-    required this.selectedTipoDocumento,
+    required this.tipoDocumentoListenable,
     required this.isAduana,
     required this.loadingVentanillas,
     required this.ventanillas,
@@ -46,7 +47,7 @@ class ScanConfirmFieldsSection extends StatelessWidget {
   final FocusNode zonaFocusNode;
   final FocusNode pesoFocusNode;
   final String selectedCiudad;
-  final String selectedTipoDocumento;
+  final ValueListenable<String> tipoDocumentoListenable;
   final bool isAduana;
   final bool loadingVentanillas;
   final List<VentanillaOption> ventanillas;
@@ -129,14 +130,19 @@ class ScanConfirmFieldsSection extends StatelessWidget {
             },
           ),
           const SizedBox(height: 10),
-          ScanConfirmStringDropdownField(
-            label: 'Tipo',
-            icon: Icons.category_outlined,
-            value: selectedTipoDocumento,
-            options: tipoDocumentoOpciones,
-            onChanged: (value) {
-              if (value == null) return;
-              onTipoDocumentoChanged(value);
+          ValueListenableBuilder<String>(
+            valueListenable: tipoDocumentoListenable,
+            builder: (context, value, _) {
+              return ScanConfirmStringDropdownField(
+                label: 'Tipo',
+                icon: Icons.category_outlined,
+                value: value,
+                options: tipoDocumentoOpciones,
+                onChanged: (value) {
+                  if (value == null) return;
+                  onTipoDocumentoChanged(value);
+                },
+              );
             },
           ),
           const SizedBox(height: 10),
