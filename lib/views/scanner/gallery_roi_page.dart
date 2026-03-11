@@ -43,6 +43,7 @@ class _GalleryRoiPageState extends State<GalleryRoiPage> {
   Rect? _dragBaseRect;
   Offset? _dragStart;
   Size _canvasSize = Size.zero;
+  Size? _imageSize;
   _CropTarget _currentTarget = _CropTarget.barcode;
   _SelectionDragMode _dragMode = _SelectionDragMode.none;
   bool _isProcessing = false;
@@ -242,10 +243,12 @@ class _GalleryRoiPageState extends State<GalleryRoiPage> {
       _isProcessing = true;
     });
 
+    final resolvedImageSize = _imageSize ?? await _imageSizeFuture;
     await widget.controller.scanFichaFromImagePath(
       _currentImagePath,
       normalizedBarcodeRoi: barcodeRoi,
       normalizedOcrRoi: ocrRoi,
+      imageSize: resolvedImageSize,
     );
     if (!mounted) return;
 
@@ -379,6 +382,7 @@ class _GalleryRoiPageState extends State<GalleryRoiPage> {
             }
 
             final imageSize = snapshot.data!;
+            _imageSize = imageSize;
             return Column(
               children: [
                 Padding(

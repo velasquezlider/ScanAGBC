@@ -112,6 +112,7 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
         loadingVentanillas: true,
         ventanillas: const [],
         selectedVentanillaId: null,
+        showValidationErrors: false,
       ),
     );
     _overlayState = ValueNotifier<_ScanConfirmOverlayState>(
@@ -569,6 +570,9 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
 
     final validation = _validateAndBuildResult();
     if (validation.errorMessage != null) {
+      _updateFieldsState(
+        (current) => current.copyWith(showValidationErrors: true),
+      );
       _showTopMessage(validation.errorMessage!);
       _focusMissingField(validation.targetField);
       return;
@@ -869,6 +873,7 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
       loadingVentanillas: state.loadingVentanillas,
       ventanillas: state.ventanillas,
       selectedVentanillaId: state.selectedVentanillaId,
+      showValidationErrors: state.showValidationErrors,
       departamentos: _departamentos,
       tipoDocumentoOpciones: _tipoDocumentoOpciones,
       onCiudadChanged: (value) {
@@ -944,6 +949,7 @@ class _ScanConfirmFieldsState {
     required this.loadingVentanillas,
     required this.ventanillas,
     required this.selectedVentanillaId,
+    required this.showValidationErrors,
   });
 
   final String selectedCiudad;
@@ -951,6 +957,7 @@ class _ScanConfirmFieldsState {
   final bool loadingVentanillas;
   final List<VentanillaOption> ventanillas;
   final int? selectedVentanillaId;
+  final bool showValidationErrors;
 
   _ScanConfirmFieldsState copyWith({
     String? selectedCiudad,
@@ -958,6 +965,7 @@ class _ScanConfirmFieldsState {
     bool? loadingVentanillas,
     List<VentanillaOption>? ventanillas,
     Object? selectedVentanillaId = _ScanConfirmPageState._unset,
+    bool? showValidationErrors,
   }) {
     return _ScanConfirmFieldsState(
       selectedCiudad: selectedCiudad ?? this.selectedCiudad,
@@ -967,6 +975,7 @@ class _ScanConfirmFieldsState {
       selectedVentanillaId: selectedVentanillaId == _ScanConfirmPageState._unset
           ? this.selectedVentanillaId
           : selectedVentanillaId as int?,
+      showValidationErrors: showValidationErrors ?? this.showValidationErrors,
     );
   }
 
@@ -978,7 +987,8 @@ class _ScanConfirmFieldsState {
         other.isAduana == isAduana &&
         other.loadingVentanillas == loadingVentanillas &&
         listEquals(other.ventanillas, ventanillas) &&
-        other.selectedVentanillaId == selectedVentanillaId;
+        other.selectedVentanillaId == selectedVentanillaId &&
+        other.showValidationErrors == showValidationErrors;
   }
 
   @override
@@ -988,6 +998,7 @@ class _ScanConfirmFieldsState {
     loadingVentanillas,
     Object.hashAll(ventanillas),
     selectedVentanillaId,
+    showValidationErrors,
   );
 }
 
