@@ -32,7 +32,7 @@ class ScanConfirmPage extends StatefulWidget {
 
 class _ScanConfirmPageState extends State<ScanConfirmPage>
     with WidgetsBindingObserver {
-  static const int _maxVisibleSuggestionTokens = 8;
+  static const int _maxVisibleSuggestionTokens = 300;
   static const Object _unset = Object();
 
   late final TextEditingController _barcodeController;

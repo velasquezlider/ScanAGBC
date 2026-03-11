@@ -15,9 +15,13 @@ ScannedFichaData parseScannedFichaData(Map<String, String> payload) {
     );
   }
 
-  final lines = ocrText
+  final normalizedOcrText = ocrText
+      .replaceAll('\u00A0', ' ')
+      .replaceAll('\t', ' ');
+
+  final lines = normalizedOcrText
       .split('\n')
-      .map((line) => line.trim())
+      .map((line) => line.replaceAll(RegExp(r'\s+'), ' ').trim())
       .where((line) => line.isNotEmpty)
       .toList();
 
@@ -40,7 +44,7 @@ ScannedFichaData parseScannedFichaData(Map<String, String> payload) {
       _extractLikelyAddress(lines) ??
       '';
 
-  final telefono = extractPhone(lines.join(' ')) ?? '';
+  final telefono = extractPhone(lines) ?? '';
 
   return ScannedFichaData(
     barcode: _firstLine(barcodeText),
@@ -298,13 +302,198 @@ String? _extractLikelyAddress(List<String> lines) {
   return null;
 }
 
-String? extractPhone(String text) {
-  final match = RegExp(r'(\\+?591[\\s-]?)?(\\d[\\s-]?){7,8}').firstMatch(text);
-  if (match == null) return null;
-  final raw = match.group(0) ?? '';
-  final digits = raw.replaceAll(RegExp(r'\\D'), '');
-  if (digits.length < 7) return null;
-  return digits;
+String? extractPhone(List<String> lines) {
+  if (lines.isEmpty) return null;
+
+  var bestScore = -999;
+  String? bestDigits;
+
+  for (var i = 0; i < lines.length; i++) {
+    final line = lines[i];
+    final hasLabel =
+        _containsPhoneLabel(line) ||
+        (i > 0 && _isPhoneLabelOnlyLine(lines[i - 1]));
+    final hasNonPhoneContext =
+        _normalizedContainsAny(line, _nonPhoneNumberContextWords);
+    final hasCountryCode = RegExp(r'\+?\s*591').hasMatch(line);
+    final hasParenGrouping = line.contains('(') && line.contains(')');
+
+    final candidates = _extractDigitCandidatesFromLine(line);
+    for (final digits in candidates) {
+      if (digits.length < 7) continue;
+      final score = _scorePhoneCandidate(
+        digits: digits,
+        hasLabel: hasLabel,
+        hasNonPhoneContext: hasNonPhoneContext,
+        hasCountryCode: hasCountryCode,
+        hasParenGrouping: hasParenGrouping,
+        lineIndex: i,
+        totalLines: lines.length,
+      );
+      if (score > bestScore) {
+        bestScore = score;
+        bestDigits = digits;
+      }
+    }
+  }
+
+  if (bestDigits != null && bestScore >= 2) return bestDigits;
+
+  // Fallback: OCR sometimes splits digits across lines; try a combined pass.
+  final combined = lines.join(' ');
+  final combinedHasLabel = lines.any(_containsPhoneLabel) ||
+      lines.any(_isPhoneLabelOnlyLine);
+  final combinedHasNonPhoneContext =
+      lines.any((line) => _normalizedContainsAny(line, _nonPhoneNumberContextWords));
+  final combinedHasCountryCode =
+      RegExp(r'\+?\s*591').hasMatch(combined);
+  final combinedHasParenGrouping =
+      combined.contains('(') && combined.contains(')');
+
+  final combinedCandidates = _extractDigitCandidatesFromLine(combined);
+  for (final digits in combinedCandidates) {
+    if (digits.length < 7) continue;
+    final score = _scorePhoneCandidate(
+      digits: digits,
+      hasLabel: combinedHasLabel,
+      hasNonPhoneContext: combinedHasNonPhoneContext,
+      hasCountryCode: combinedHasCountryCode,
+      hasParenGrouping: combinedHasParenGrouping,
+      lineIndex: 0,
+      totalLines: 1,
+    );
+    if (score > bestScore) {
+      bestScore = score;
+      bestDigits = digits;
+    }
+  }
+
+  if (bestDigits == null || bestScore < 1) return null;
+  return bestDigits;
+}
+
+int _scorePhoneCandidate({
+  required String digits,
+  required bool hasLabel,
+  required bool hasNonPhoneContext,
+  required bool hasCountryCode,
+  required bool hasParenGrouping,
+  required int lineIndex,
+  required int totalLines,
+}) {
+  var score = 0;
+  var localDigits = digits;
+  if (localDigits.startsWith('591') && localDigits.length >= 10) {
+    localDigits = localDigits.substring(3);
+  }
+
+  final length = localDigits.length;
+  if (length == 8) {
+    score += 8;
+  } else if (length == 7) {
+    score += 5;
+  } else if (length == 9) {
+    score += 2;
+  } else {
+    score -= 6;
+  }
+
+  if (localDigits.startsWith(RegExp(r'[67]'))) {
+    score += 3;
+  } else if (localDigits.startsWith(RegExp(r'[2345]'))) {
+    score += 1;
+  }
+
+  if (hasCountryCode) score += 3;
+  if (hasParenGrouping) score += 1;
+
+  if (hasLabel) score += 6;
+  if (hasNonPhoneContext && !hasLabel) score -= 4;
+
+  if (RegExp(r'(\d)\1{3,}').hasMatch(localDigits)) score -= 4;
+  if (RegExp(r'(0123|1234|2345|3456|4567|5678|8765|7654|6543|5432|4321|3210)')
+      .hasMatch(localDigits)) {
+    score -= 3;
+  }
+
+  if (lineIndex <= 2) score += 1;
+  if (lineIndex >= totalLines - 2) score -= 1;
+
+  return score;
+}
+
+bool _containsPhoneLabel(String text) {
+  return _normalizedContainsAny(text, _phoneLabels);
+}
+
+bool _isPhoneLabelOnlyLine(String line) {
+  for (final label in _phoneLabels) {
+    if (_isLikelyLabelOnlyLine(line, label)) return true;
+  }
+  return false;
+}
+
+List<String> _extractDigitCandidatesFromLine(String line) {
+  final matches = RegExp(r'\d+').allMatches(line).toList();
+  if (matches.isEmpty) return const [];
+
+  final candidates = <String>[];
+  String current = '';
+  var lastEnd = -1;
+
+  void flushCurrent() {
+    if (current.length >= 7 && current.length <= 11) {
+      candidates.add(current);
+    }
+    current = '';
+    lastEnd = -1;
+  }
+
+  for (final match in matches) {
+    final digits = match.group(0) ?? '';
+    if (current.isEmpty) {
+      current = digits;
+      lastEnd = match.end;
+      if (current.length >= 7 && current.length <= 11) {
+        candidates.add(current);
+      }
+      continue;
+    }
+
+    final gap = line.substring(lastEnd, match.start);
+    final gapOk = RegExp(r'^[\s().-]+$').hasMatch(gap);
+    if (!gapOk) {
+      flushCurrent();
+      current = digits;
+      lastEnd = match.end;
+      if (current.length >= 7 && current.length <= 11) {
+        candidates.add(current);
+      }
+      continue;
+    }
+
+    if (current.length + digits.length > 11) {
+      flushCurrent();
+      current = digits;
+      lastEnd = match.end;
+      if (current.length >= 7 && current.length <= 11) {
+        candidates.add(current);
+      }
+      continue;
+    }
+
+    current += digits;
+    lastEnd = match.end;
+    if (current.length >= 7 && current.length <= 11) {
+      candidates.add(current);
+    }
+  }
+
+  if (current.isNotEmpty) {
+    flushCurrent();
+  }
+
+  return candidates;
 }
 
 const List<String> _nameContextStopwords = [
@@ -339,6 +528,35 @@ const List<String> _nameContextStopwords = [
   'total',
   'nit',
   'ci',
+];
+
+const List<String> _phoneLabels = [
+  'telefono',
+  'tel',
+  'telf',
+  'cel',
+  'celular',
+  'whatsapp',
+  'wsp',
+  'movil',
+];
+
+const List<String> _nonPhoneNumberContextWords = [
+  'nit',
+  'ci',
+  'cedula',
+  'carnet',
+  'codigo',
+  'cod',
+  'nro',
+  'numero',
+  'factura',
+  'pedido',
+  'orden',
+  'serie',
+  'qr',
+  'barra',
+  'postal',
 ];
 
 const List<String> _boliviaDepartments = [
