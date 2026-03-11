@@ -145,6 +145,21 @@ class _ScannerPageState extends State<ScannerPage>
     if (_scanActionLocked) return;
     final controller = widget.controller;
     if (controller.isProcessing) return;
+    if (!controller.cameraReady) {
+      _scanActionLocked = true;
+      try {
+        await controller.initCamera();
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Camara activada. Ahora toca Escanear.'),
+          ),
+        );
+      } finally {
+        _scanActionLocked = false;
+      }
+      return;
+    }
     _scanActionLocked = true;
     try {
       await controller.scanFicha();
@@ -717,45 +732,76 @@ class _ScannerBody extends StatelessWidget {
   final Future<void> Function() onScanFromGallery;
   final Future<void> Function() onOpenConfirmPage;
 
+  static const double _actionsBottomInset = 14.0;
+  static const double _actionsOuterPadding = 16.0;
+  static const double _actionsInnerPadding = 10.0;
+  static const double _actionsVerticalGap = 12.0;
+  static const double _actionButtonHeight = 56.0;
+  static const double _actionsEstimatedHeight =
+      _actionsInnerPadding * 2 + _actionButtonHeight;
+
+  double _hintBottomInset(BuildContext context) {
+    final bottom =
+        _actionsBottomInset +
+        _actionsOuterPadding +
+        _actionsEstimatedHeight +
+        _actionsVerticalGap;
+    final maxInset = MediaQuery.of(context).size.height * 0.42;
+    return bottom.clamp(96.0, maxInset);
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        _CameraPreviewCard(
-          controller: controller,
-          lineAnimation: lineAnimation,
-          onScan: onScanFromCamera,
-          fullScreen: true,
-        ),
-        Positioned(
-          left: 16,
-          right: 16,
-          bottom: 14,
-          child: Container(
-            padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
-            decoration: BoxDecoration(
-              color: const Color(0xD9FFF1CC),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: const Color(0x661B305F), width: 1.1),
-              boxShadow: const [
-                BoxShadow(
-                  color: Color(0x2A1B305F),
-                  blurRadius: 12,
-                  offset: Offset(0, 5),
-                ),
-              ],
-            ),
-            child: _ScanActionsBar(
+    return ListenableBuilder(
+      listenable: Listenable.merge([
+        controller.cameraListenable,
+        controller.scanListenable,
+      ]),
+      builder: (context, _) {
+        return Stack(
+          fit: StackFit.expand,
+          children: [
+            _CameraPreviewCard(
               controller: controller,
-              onScanFromCamera: onScanFromCamera,
-              onScanFromGallery: onScanFromGallery,
-              onOpenConfirmPage: onOpenConfirmPage,
-              embedded: true,
+              lineAnimation: lineAnimation,
+              onScan: onScanFromCamera,
+              fullScreen: true,
             ),
-          ),
-        ),
-      ],
+            if (!controller.cameraReady && !controller.initializingCamera)
+              _SwipeHintOverlay(
+                bottomInset: _hintBottomInset(context),
+              ),
+            Positioned(
+              left: 16,
+              right: 16,
+              bottom: 14,
+              child: Container(
+                padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
+                decoration: BoxDecoration(
+                  color: const Color(0xD9FFF1CC),
+                  borderRadius: BorderRadius.circular(16),
+                  border:
+                      Border.all(color: const Color(0x661B305F), width: 1.1),
+                  boxShadow: const [
+                    BoxShadow(
+                      color: Color(0x2A1B305F),
+                      blurRadius: 12,
+                      offset: Offset(0, 5),
+                    ),
+                  ],
+                ),
+                child: _ScanActionsBar(
+                  controller: controller,
+                  onScanFromCamera: onScanFromCamera,
+                  onScanFromGallery: onScanFromGallery,
+                  onOpenConfirmPage: onOpenConfirmPage,
+                  embedded: true,
+                ),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }
@@ -775,6 +821,7 @@ class _CameraPreviewCard extends StatelessWidget {
 
   Future<void> _handlePreviewTap() async {
     if (controller.isProcessing) return;
+    if (!controller.cameraReady) return;
     await onScan();
   }
 
@@ -788,10 +835,29 @@ class _CameraPreviewCard extends StatelessWidget {
       builder: (context, _) {
         final content = GestureDetector(
           onTap: _handlePreviewTap,
+          onVerticalDragEnd: (details) async {
+            if (controller.cameraReady || controller.initializingCamera) return;
+            final velocity = details.primaryVelocity ?? 0;
+            if (velocity < -800) {
+              await controller.initCamera();
+            }
+          },
           behavior: HitTestBehavior.opaque,
           child: Container(
             decoration: fullScreen
-                ? const BoxDecoration(color: AppTheme.yellowField)
+                ? (controller.cameraReady
+                      ? const BoxDecoration(color: Color.fromRGBO(255, 254, 254, 0.84))
+                      : const BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              AppTheme.yellowLight,
+                              AppTheme.yellowField,
+                              AppTheme.orangeWarm,
+                            ],
+                          ),
+                        ))
                 : BoxDecoration(
                     borderRadius: BorderRadius.circular(6),
                     border: Border.all(
@@ -815,14 +881,17 @@ class _CameraPreviewCard extends StatelessWidget {
                   fit: StackFit.expand,
                   children: [
                     _buildCameraLayer(controller),
-                    _ScannerOverlay(
-                      progress: lineAnimation,
-                      showAnimation:
-                          controller.cameraReady &&
-                          !controller.initializingCamera,
-                      widthFactor: ScannerController.scanAreaWidthFactor,
-                      heightFactor: ScannerController.scanAreaHeightFactor,
-                    ),
+                    if (controller.cameraReady)
+                      _ScannerOverlay(
+                        progress: lineAnimation,
+                        showAnimation:
+                            controller.cameraReady &&
+                            !controller.initializingCamera,
+                        widthFactor: ScannerController.scanAreaWidthFactor,
+                        heightFactor: ScannerController.scanAreaHeightFactor,
+                      )
+                    ,
+                    _LogoOverlay(cameraReady: controller.cameraReady),
                   ],
                 ),
               ),
@@ -857,24 +926,18 @@ class _CameraPreviewCard extends StatelessWidget {
     }
     if (controller.cameraReady) {
       final cameraController = controller.cameraController!;
-      final rawAspect = cameraController.value.aspectRatio;
-      final previewAspect = rawAspect > 1 ? (1 / rawAspect) : rawAspect;
-      return Center(
-        child: AspectRatio(
-          aspectRatio: previewAspect,
-          child: CameraPreview(cameraController),
-        ),
+      return LayoutBuilder(
+        builder: (context, constraints) {
+          return Center(
+            child: AspectRatio(
+              aspectRatio: 9 / 16,
+              child: CameraPreview(cameraController),
+            ),
+          );
+        },
       );
     }
-    return Center(
-      child: Text(
-        controller.status,
-        style: const TextStyle(
-          color: AppTheme.blue,
-          fontWeight: FontWeight.w600,
-        ),
-      ),
-    );
+    return const SizedBox.expand();
   }
 }
 
@@ -901,7 +964,9 @@ class _ScanActionsBar extends StatelessWidget {
         controller.scanListenable,
       ]),
       builder: (context, _) {
-        final content = Row(
+        final canScan =
+            controller.cameraReady && !controller.isProcessing;
+        final actionsRow = Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             _ScanActionButton(
@@ -918,8 +983,8 @@ class _ScanActionsBar extends StatelessWidget {
                   ? 'Escaneando'
                   : (controller.cameraReady
                         ? 'Escanear ahora'
-                        : 'Iniciar camara y escanear'),
-              onPressed: controller.isProcessing ? null : onScanFromCamera,
+                        : 'Activa la camara'),
+              onPressed: canScan ? onScanFromCamera : null,
             ),
             _ScanActionButton.confirm(
               icon: Icons.check_circle_outline_rounded,
@@ -931,10 +996,11 @@ class _ScanActionsBar extends StatelessWidget {
             ),
           ],
         );
-        if (embedded) return content;
+
+        if (embedded) return actionsRow;
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: content,
+          child: actionsRow,
         );
       },
     );
@@ -1024,20 +1090,6 @@ class _ScannerOverlay extends StatelessWidget {
               ),
             ),
             Positioned(
-              left: 0,
-              right: 0,
-              top: (areaTop - 180).clamp(0.0, constraints.maxHeight - 128),
-              child: IgnorePointer(
-                child: Center(
-                  child: Image.asset(
-                    'assets/images/logo.png',
-                    height: 128,
-                    fit: BoxFit.contain,
-                  ),
-                ),
-              ),
-            ),
-            Positioned(
               left: areaLeft,
               top: areaTop,
               width: areaWidth,
@@ -1108,6 +1160,209 @@ class _ScannerOverlay extends StatelessWidget {
                 },
               ),
           ],
+        );
+      },
+    );
+  }
+}
+
+class _LogoOverlay extends StatelessWidget {
+  const _LogoOverlay({required this.cameraReady});
+
+  final bool cameraReady;
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          const topPadding = 72.0;
+          const logoHeight = 140.0;
+          final idleTop = (constraints.maxHeight - logoHeight) * 0.42;
+          final activeTop = topPadding;
+          final targetTop = cameraReady ? activeTop : idleTop;
+          final maxTop = constraints.maxHeight - logoHeight;
+
+          return Stack(
+            children: [
+              AnimatedPositioned(
+                duration: const Duration(milliseconds: 420),
+                curve: Curves.easeOutCubic,
+                left: 0,
+                right: 0,
+                top: targetTop.clamp(
+                  0.0,
+                  maxTop,
+                ),
+                child: Center(
+                  child: Image.asset(
+                    'assets/images/logo.png',
+                    height: logoHeight,
+                    fit: BoxFit.contain,
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _SwipeHintOverlay extends StatelessWidget {
+  const _SwipeHintOverlay({required this.bottomInset});
+
+  final double bottomInset;
+
+  @override
+  Widget build(BuildContext context) {
+    return IgnorePointer(
+      child: Align(
+        alignment: Alignment.bottomCenter,
+        child: Padding(
+          padding: EdgeInsets.only(bottom: bottomInset),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const _SwipeArrowHint(),
+              const SizedBox(height: 8),
+              const _SwipeHintBubble(),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SwipeHintBubble extends StatefulWidget {
+  const _SwipeHintBubble();
+
+  @override
+  State<_SwipeHintBubble> createState() => _SwipeHintBubbleState();
+}
+
+class _SwipeHintBubbleState extends State<_SwipeHintBubble>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  late final Animation<double> _offset;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1100),
+    )..repeat(reverse: true);
+    _offset = Tween<double>(begin: 8, end: 0).animate(
+      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, _) {
+        return Transform.translate(
+          offset: Offset(0, -_offset.value),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            decoration: BoxDecoration(
+              color: const Color(0xCCFFF1CF),
+              borderRadius: BorderRadius.circular(14),
+              border: Border.all(color: const Color(0x661B305F)),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x331B305F),
+                  blurRadius: 10,
+                  offset: Offset(0, 4),
+                ),
+              ],
+            ),
+            child: const Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.swipe_up_rounded, color: AppTheme.blue, size: 18),
+                SizedBox(width: 6),
+                Text(
+                  'Desliza hacia arriba para activar la camara',
+                  style: TextStyle(
+                    color: AppTheme.blue,
+                    fontWeight: FontWeight.w700,
+                    fontSize: 12,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _SwipeArrowHint extends StatefulWidget {
+  const _SwipeArrowHint();
+
+  @override
+  State<_SwipeArrowHint> createState() => _SwipeArrowHintState();
+}
+
+class _SwipeArrowHintState extends State<_SwipeArrowHint>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  late final Animation<double> _offset;
+  late final Animation<double> _opacity;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1100),
+    )..repeat(reverse: true);
+    _offset = Tween<double>(begin: 10, end: -2).animate(
+      CurvedAnimation(parent: _controller, curve: Curves.easeOut),
+    );
+    _opacity = Tween<double>(begin: 0.35, end: 1).animate(
+      CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, _) {
+        return Opacity(
+          opacity: _opacity.value,
+          child: Transform.translate(
+            offset: Offset(0, -_offset.value),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.expand_less_rounded,
+                  color: AppTheme.blue,
+                  size: 42,
+                ),
+              ],
+            ),
+          ),
         );
       },
     );
