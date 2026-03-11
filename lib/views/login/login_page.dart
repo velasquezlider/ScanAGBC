@@ -66,7 +66,10 @@ class _LoginPageState extends State<LoginPage> {
       _bootstrappingNotifier,
       _submittingNotifier,
     ]);
-    _bootstrapSecurityFlow();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      _bootstrapSecurityFlow();
+    });
   }
 
   @override
@@ -85,17 +88,14 @@ class _LoginPageState extends State<LoginPage> {
   Future<void> _bootstrapSecurityFlow() async {
     String? savedEmail;
     var biometricEnabled = false;
-    var biometricAvailable = false;
     DateTime? lastAuthAt;
     try {
       savedEmail = await _sessionSecurityService.readSessionEmail();
       biometricEnabled = await _sessionSecurityService.isBiometricEnabled();
-      biometricAvailable = await _biometricAuthService.isAvailable();
       lastAuthAt = await _sessionSecurityService.readLastAuthAt();
     } catch (_) {
       savedEmail = null;
       biometricEnabled = false;
-      biometricAvailable = false;
       lastAuthAt = null;
     }
 
@@ -104,7 +104,6 @@ class _LoginPageState extends State<LoginPage> {
     _savedSessionEmail = savedEmail?.trim().isEmpty == true
         ? null
         : savedEmail?.trim();
-    _biometricAvailableNotifier.value = biometricAvailable;
     _biometricEnabledSettingNotifier.value =
         biometricEnabled && _savedSessionEmail != null;
 
@@ -117,7 +116,7 @@ class _LoginPageState extends State<LoginPage> {
       final lastAuthUtc = lastAuthAt?.toUtc();
       final sessionFresh = lastAuthUtc != null &&
           now.difference(lastAuthUtc) <= _sessionReauthWindow;
-      if (biometricEnabled && biometricAvailable) {
+      if (biometricEnabled) {
         await _tryBiometricLogin();
       } else if (!biometricEnabled && sessionFresh) {
         _goToScanner(_savedSessionEmail!);
@@ -135,7 +134,14 @@ class _LoginPageState extends State<LoginPage> {
     _authenticatingBiometricNotifier.value = true;
     var authenticated = false;
     try {
-      authenticated = await _biometricAuthService.authenticate();
+      final available = await _biometricAuthService.isAvailable();
+      if (!mounted) return;
+      _biometricAvailableNotifier.value = available;
+      if (!available) {
+        authenticated = false;
+      } else {
+        authenticated = await _biometricAuthService.authenticate();
+      }
     } catch (_) {
       authenticated = false;
     } finally {
