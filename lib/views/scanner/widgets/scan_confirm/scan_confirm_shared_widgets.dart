@@ -43,6 +43,8 @@ class ScanConfirmCityDropdownField extends StatelessWidget {
       icon: Icons.location_city_outlined,
       child: _SelectorButton(
         text: value,
+        borderColor: _resolveFieldBorderColor(highlightError: false),
+        fillColor: _resolveFieldFillColor(highlightError: false),
         onTap: () async {
           _dismissAnyFocus(context);
           final selected = await _showStringSelector(
@@ -64,20 +66,25 @@ class ScanConfirmBooleanDropdownField extends StatelessWidget {
     required this.icon,
     required this.value,
     required this.onChanged,
+    this.highlightError = false,
   });
 
   final String label;
   final IconData icon;
   final bool value;
   final ValueChanged<bool?> onChanged;
+  final bool highlightError;
 
   @override
   Widget build(BuildContext context) {
     return _SelectorFieldContainer(
       label: label,
       icon: icon,
+      highlightError: highlightError,
       child: _SelectorButton(
         text: value ? 'SI' : 'NO',
+        borderColor: _resolveFieldBorderColor(highlightError: highlightError),
+        fillColor: _resolveFieldFillColor(highlightError: highlightError),
         onTap: () async {
           _dismissAnyFocus(context);
           final selected = await _showTopSelector<bool>(
@@ -103,6 +110,7 @@ class ScanConfirmStringDropdownField extends StatelessWidget {
     required this.value,
     required this.options,
     required this.onChanged,
+    this.highlightError = false,
   });
 
   final String label;
@@ -110,14 +118,18 @@ class ScanConfirmStringDropdownField extends StatelessWidget {
   final String value;
   final List<String> options;
   final ValueChanged<String?> onChanged;
+  final bool highlightError;
 
   @override
   Widget build(BuildContext context) {
     return _SelectorFieldContainer(
       label: label,
       icon: icon,
+      highlightError: highlightError,
       child: _SelectorButton(
         text: value,
+        borderColor: _resolveFieldBorderColor(highlightError: highlightError),
+        fillColor: _resolveFieldFillColor(highlightError: highlightError),
         onTap: () async {
           _dismissAnyFocus(context);
           final selected = await _showStringSelector(
@@ -176,6 +188,10 @@ class ScanConfirmVentanillaDropdownField extends StatelessWidget {
             )
           : _SelectorButton(
               text: selectedLabel ?? 'SELECCIONA VENTANILLA',
+              borderColor: _resolveFieldBorderColor(
+                highlightError: highlightError,
+              ),
+              fillColor: _resolveFieldFillColor(highlightError: highlightError),
               onTap: () async {
                 _dismissAnyFocus(context);
                 final selected = await _showTopSelector<int>(
@@ -229,13 +245,19 @@ class ScanConfirmInfoField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final borderColor =
+        _resolveFieldBorderColor(highlightError: highlightError);
+    final surfaceColor =
+        _resolveFieldSurfaceColor(highlightError: highlightError);
+    final fillColor = _resolveFieldFillColor(highlightError: highlightError);
+
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: highlightError ? AppTheme.errorSoft : AppTheme.yellowSurface,
+        color: surfaceColor,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: highlightError ? AppTheme.errorRed : AppTheme.blue,
+          color: borderColor,
         ),
       ),
       child: Column(
@@ -274,20 +296,20 @@ class ScanConfirmInfoField extends StatelessWidget {
             decoration: InputDecoration(
               isDense: true,
               filled: true,
-              fillColor: highlightError ? AppTheme.errorSoft : AppTheme.yellowField,
+              fillColor: fillColor,
               border: _fieldBorder.copyWith(
                 borderSide: BorderSide(
-                  color: highlightError ? AppTheme.errorRed : AppTheme.blue,
+                  color: borderColor,
                 ),
               ),
               enabledBorder: _fieldBorder.copyWith(
                 borderSide: BorderSide(
-                  color: highlightError ? AppTheme.errorRed : AppTheme.blue,
+                  color: borderColor,
                 ),
               ),
               focusedBorder: _focusedFieldBorder.copyWith(
                 borderSide: BorderSide(
-                  color: highlightError ? AppTheme.errorRed : AppTheme.blue,
+                  color: borderColor,
                   width: 1.6,
                 ),
               ),
@@ -314,13 +336,18 @@ class _SelectorFieldContainer extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final borderColor =
+        _resolveFieldBorderColor(highlightError: highlightError);
+    final surfaceColor =
+        _resolveFieldSurfaceColor(highlightError: highlightError);
+
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: highlightError ? AppTheme.errorSoft : AppTheme.yellowSurface,
+        color: surfaceColor,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: highlightError ? AppTheme.errorRed : AppTheme.blue,
+          color: borderColor,
         ),
       ),
       child: Column(
@@ -348,10 +375,17 @@ class _SelectorFieldContainer extends StatelessWidget {
 }
 
 class _SelectorButton extends StatelessWidget {
-  const _SelectorButton({required this.text, required this.onTap});
+  const _SelectorButton({
+    required this.text,
+    required this.onTap,
+    this.borderColor,
+    this.fillColor,
+  });
 
   final String text;
   final VoidCallback onTap;
+  final Color? borderColor;
+  final Color? fillColor;
   static const OutlineInputBorder _selectorBorder = OutlineInputBorder(
     borderRadius: BorderRadius.all(Radius.circular(10)),
     borderSide: BorderSide(color: AppTheme.blue),
@@ -372,14 +406,20 @@ class _SelectorButton extends StatelessWidget {
             decoration: InputDecoration(
               isDense: true,
               filled: true,
-              fillColor: AppTheme.yellowField,
+              fillColor: fillColor ?? AppTheme.yellowField,
               contentPadding: const EdgeInsets.symmetric(
                 horizontal: 12,
                 vertical: 14,
               ),
-              border: _selectorBorder,
-              enabledBorder: _selectorBorder,
-              focusedBorder: _selectorBorder,
+              border: _selectorBorder.copyWith(
+                borderSide: BorderSide(color: borderColor ?? AppTheme.blue),
+              ),
+              enabledBorder: _selectorBorder.copyWith(
+                borderSide: BorderSide(color: borderColor ?? AppTheme.blue),
+              ),
+              focusedBorder: _selectorBorder.copyWith(
+                borderSide: BorderSide(color: borderColor ?? AppTheme.blue),
+              ),
               suffixIcon: const Icon(
                 Icons.keyboard_arrow_down_rounded,
                 color: AppTheme.blue,
@@ -529,4 +569,19 @@ class ScanConfirmUpperCaseTextFormatter extends TextInputFormatter {
   ) {
     return newValue.copyWith(text: newValue.text.toUpperCase());
   }
+}
+
+Color _resolveFieldBorderColor({required bool highlightError}) {
+  if (highlightError) return AppTheme.errorRed;
+  return AppTheme.blue;
+}
+
+Color _resolveFieldSurfaceColor({required bool highlightError}) {
+  if (highlightError) return AppTheme.errorSoft;
+  return AppTheme.yellowSurface;
+}
+
+Color _resolveFieldFillColor({required bool highlightError}) {
+  if (highlightError) return AppTheme.errorSoft;
+  return AppTheme.yellowField;
 }

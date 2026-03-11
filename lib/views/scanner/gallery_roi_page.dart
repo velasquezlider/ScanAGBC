@@ -49,6 +49,7 @@ class _GalleryRoiPageState extends State<GalleryRoiPage> {
 
   static const double _minSelectionSide = 24;
   static const double _cornerHitRadius = 22;
+  static const Object _unset = Object();
 
   @override
   void initState() {
@@ -121,6 +122,48 @@ class _GalleryRoiPageState extends State<GalleryRoiPage> {
     if (_currentTarget == target) return;
     setState(() {
       _currentTarget = target;
+    });
+  }
+
+  bool _isDragStateCleared() {
+    return _draftSelection == null &&
+        _dragStart == null &&
+        _dragBaseRect == null &&
+        _dragMode == _SelectionDragMode.none;
+  }
+
+  void _setDragState({
+    Object? currentTarget = _unset,
+    Object? dragStart = _unset,
+    Object? dragBaseRect = _unset,
+    Object? dragMode = _unset,
+    Object? draftSelection = _unset,
+  }) {
+    final nextTarget =
+        currentTarget == _unset ? _currentTarget : currentTarget as _CropTarget;
+    final nextDragStart =
+        dragStart == _unset ? _dragStart : dragStart as Offset?;
+    final nextDragBase =
+        dragBaseRect == _unset ? _dragBaseRect : dragBaseRect as Rect?;
+    final nextDragMode =
+        dragMode == _unset ? _dragMode : dragMode as _SelectionDragMode;
+    final nextDraft =
+        draftSelection == _unset ? _draftSelection : draftSelection as Rect?;
+
+    if (_currentTarget == nextTarget &&
+        _dragStart == nextDragStart &&
+        _dragBaseRect == nextDragBase &&
+        _dragMode == nextDragMode &&
+        _draftSelection == nextDraft) {
+      return;
+    }
+
+    setState(() {
+      _currentTarget = nextTarget;
+      _dragStart = nextDragStart;
+      _dragBaseRect = nextDragBase;
+      _dragMode = nextDragMode;
+      _draftSelection = nextDraft;
     });
   }
 
@@ -410,18 +453,20 @@ class _GalleryRoiPageState extends State<GalleryRoiPage> {
                                 final mode = currentSelection == null
                                     ? _SelectionDragMode.create
                                     : _resolveDragMode(currentSelection, start);
-                                setState(() {
-                                  _currentTarget = nextTarget;
-                                  _dragStart = start;
-                                  _dragBaseRect = currentSelection;
-                                  _dragMode = mode == _SelectionDragMode.none
-                                      ? _SelectionDragMode.create
-                                      : mode;
-                                  _draftSelection =
-                                      _dragMode == _SelectionDragMode.create
+                                final effectiveMode =
+                                    mode == _SelectionDragMode.none
+                                    ? _SelectionDragMode.create
+                                    : mode;
+                                _setDragState(
+                                  currentTarget: nextTarget,
+                                  dragStart: start,
+                                  dragBaseRect: currentSelection,
+                                  dragMode: effectiveMode,
+                                  draftSelection:
+                                      effectiveMode == _SelectionDragMode.create
                                       ? Rect.fromPoints(start, start)
-                                      : currentSelection;
-                                });
+                                      : currentSelection,
+                                );
                               },
                               onPanUpdate: (details) {
                                 final current = _clampPoint(
@@ -440,12 +485,13 @@ class _GalleryRoiPageState extends State<GalleryRoiPage> {
                                 if (rect == null ||
                                     rect.width < _minSelectionSide ||
                                     rect.height < _minSelectionSide) {
-                                  setState(() {
-                                    _draftSelection = null;
-                                    _dragStart = null;
-                                    _dragBaseRect = null;
-                                    _dragMode = _SelectionDragMode.none;
-                                  });
+                                  if (_isDragStateCleared()) return;
+                                  _setDragState(
+                                    draftSelection: null,
+                                    dragStart: null,
+                                    dragBaseRect: null,
+                                    dragMode: _SelectionDragMode.none,
+                                  );
                                   return;
                                 }
                                 setState(() {

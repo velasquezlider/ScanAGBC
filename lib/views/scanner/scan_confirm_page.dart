@@ -52,7 +52,8 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
   final GlobalKey _zonaFieldKey = GlobalKey();
   final GlobalKey _pesoFieldKey = GlobalKey();
 
-  late final ValueNotifier<_ScanConfirmViewState> _viewState;
+  late final ValueNotifier<_ScanConfirmFormState> _formState;
+  late final ValueNotifier<_ScanConfirmOverlayState> _overlayState;
 
   double _lastKeyboardInset = 0;
   int _focusScrollRequestId = 0;
@@ -92,8 +93,8 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
     _zonaFocusNode = FocusNode();
     _pesoFocusNode = FocusNode();
 
-    _viewState = ValueNotifier<_ScanConfirmViewState>(
-      _ScanConfirmViewState(
+    _formState = ValueNotifier<_ScanConfirmFormState>(
+      _ScanConfirmFormState(
         clasificacion: _clasificacionFromBarcode(_barcodeController.text),
         selectedCiudad: 'LA PAZ',
         selectedTipoDocumento: 'PP',
@@ -101,6 +102,10 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
         loadingVentanillas: true,
         ventanillas: const [],
         selectedVentanillaId: null,
+      ),
+    );
+    _overlayState = ValueNotifier<_ScanConfirmOverlayState>(
+      _ScanConfirmOverlayState(
         confirming: false,
         saveDialogVisible: false,
         showSuggestions: false,
@@ -143,7 +148,8 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
     _zonaFocusNode.dispose();
     _pesoFocusNode.dispose();
 
-    _viewState.dispose();
+    _formState.dispose();
+    _overlayState.dispose();
     _scrollController.dispose();
     super.dispose();
   }
@@ -160,17 +166,17 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
     final hasFocusedInput = _hasAnyInputFocus();
 
     if (keyboardClosed) {
-      _updateState((state) {
+      _updateOverlayState((state) {
         if (!state.keyboardUiVisible && !state.showSuggestions) return state;
         return state.copyWith(keyboardUiVisible: false, showSuggestions: false);
       });
     } else if (keyboardIsHiding) {
-      _updateState((state) {
+      _updateOverlayState((state) {
         if (!state.showSuggestions) return state;
         return state.copyWith(showSuggestions: false);
       });
     } else if (keyboardIsOpening && hasFocusedInput) {
-      _updateState((state) {
+      _updateOverlayState((state) {
         if (state.keyboardUiVisible) return state;
         return state.copyWith(keyboardUiVisible: true);
       });
@@ -189,11 +195,11 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
   }
 
   Future<void> _loadVentanillas() async {
-    _updateState((state) => state.copyWith(loadingVentanillas: true));
+    _updateFormState((state) => state.copyWith(loadingVentanillas: true));
     try {
       final options = await widget.scanRepository.getVentanillas();
       if (!mounted) return;
-      _updateState((state) {
+      _updateFormState((state) {
         final currentSelected = state.selectedVentanillaId;
         final hasCurrent =
             currentSelected != null &&
@@ -206,7 +212,7 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
       });
     } catch (_) {
       if (!mounted) return;
-      _updateState(
+      _updateFormState(
         (state) => state.copyWith(
           loadingVentanillas: false,
           ventanillas: const [],
@@ -216,13 +222,22 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
     }
   }
 
-  void _updateState(
-    _ScanConfirmViewState Function(_ScanConfirmViewState current) updater,
+  void _updateFormState(
+    _ScanConfirmFormState Function(_ScanConfirmFormState current) updater,
   ) {
-    final current = _viewState.value;
+    final current = _formState.value;
     final next = updater(current);
     if (next == current) return;
-    _viewState.value = next;
+    _formState.value = next;
+  }
+
+  void _updateOverlayState(
+    _ScanConfirmOverlayState Function(_ScanConfirmOverlayState current) updater,
+  ) {
+    final current = _overlayState.value;
+    final next = updater(current);
+    if (next == current) return;
+    _overlayState.value = next;
   }
 
   String _clasificacionFromBarcode(String barcode) {
@@ -239,7 +254,7 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
     final nextClasificacion = _clasificacionFromBarcode(
       _barcodeController.text,
     );
-    _updateState((state) {
+    _updateFormState((state) {
       if (state.clasificacion == nextClasificacion) return state;
       return state.copyWith(clasificacion: nextClasificacion);
     });
@@ -255,7 +270,7 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
 
     final activeField = _currentTargetField();
 
-    _updateState((state) {
+    _updateOverlayState((state) {
       final shouldHideSuggestions = !keyboardVisible;
       return state.copyWith(
         keyboardUiVisible: keyboardVisible,
@@ -340,7 +355,7 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
   }
 
   void _appendToken(String token) {
-    final state = _viewState.value;
+    final state = _overlayState.value;
     final controller = _controllerFor(state.activeField);
     final current = controller.text.trim();
 
@@ -361,7 +376,7 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
     );
 
     final updatedTokens = [...state.ocrTokens]..remove(token);
-    _updateState((currentState) {
+    _updateOverlayState((currentState) {
       return currentState.copyWith(
         ocrTokens: List<String>.unmodifiable(updatedTokens),
       );
@@ -369,7 +384,7 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
   }
 
   void _toggleSuggestions() {
-    _updateState((state) {
+    _updateOverlayState((state) {
       if (state.ocrTokens.isEmpty) {
         _showTopMessage('No hay palabras OCR disponibles.');
         return state;
@@ -413,7 +428,7 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
   }
 
   _ValidationResult _validateAndBuildResult() {
-    final state = _viewState.value;
+    final state = _formState.value;
 
     final selectedVentanillaId = state.selectedVentanillaId;
     if (selectedVentanillaId == null) {
@@ -486,7 +501,7 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
   }
 
   Future<void> _confirmAndReturn() async {
-    final state = _viewState.value;
+    final state = _overlayState.value;
     if (state.confirming || state.saveDialogVisible || !mounted) return;
 
     final validation = _validateAndBuildResult();
@@ -498,7 +513,7 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
     final result = validation.result!;
 
     FocusScope.of(context).unfocus();
-    _updateState((current) {
+    _updateOverlayState((current) {
       return current.copyWith(
         saveDialogVisible: true,
         keyboardUiVisible: false,
@@ -510,11 +525,13 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
 
     if (!mounted) return;
     if (shouldSave != true) {
-      _updateState((current) => current.copyWith(saveDialogVisible: false));
+      _updateOverlayState((current) {
+        return current.copyWith(saveDialogVisible: false);
+      });
       return;
     }
 
-    _updateState(
+    _updateOverlayState(
       (current) => current.copyWith(saveDialogVisible: false, confirming: true),
     );
 
@@ -595,7 +612,7 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
     } finally {
       if (mounted) {
         Navigator.of(context, rootNavigator: true).pop();
-        _updateState((current) => current.copyWith(confirming: false));
+        _updateOverlayState((current) => current.copyWith(confirming: false));
       }
     }
 
@@ -716,8 +733,8 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
                     padding: const EdgeInsets.fromLTRB(16, 14, 16, 240),
                     sliver: SliverList(
                       delegate: SliverChildListDelegate.fixed([
-                        ValueListenableBuilder<_ScanConfirmViewState>(
-                          valueListenable: _viewState,
+                        ValueListenableBuilder<_ScanConfirmFormState>(
+                          valueListenable: _formState,
                           builder: (context, state, _) {
                             return ScanConfirmHeaderCard(
                               tipoDocumento: state.selectedTipoDocumento,
@@ -727,8 +744,8 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
                         ),
                         const SizedBox(height: 12),
                         RepaintBoundary(
-                          child: ValueListenableBuilder<_ScanConfirmViewState>(
-                            valueListenable: _viewState,
+                          child: ValueListenableBuilder<_ScanConfirmFormState>(
+                            valueListenable: _formState,
                             builder: (context, state, _) {
                               return _buildFieldsBlock(state);
                             },
@@ -747,8 +764,8 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
               ),
             ),
           ),
-          ValueListenableBuilder<_ScanConfirmViewState>(
-            valueListenable: _viewState,
+          ValueListenableBuilder<_ScanConfirmOverlayState>(
+            valueListenable: _overlayState,
             builder: (context, state, _) => _buildKeyboardOverlay(state),
           ),
         ],
@@ -756,7 +773,7 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
     );
   }
 
-  Widget _buildKeyboardOverlay(_ScanConfirmViewState state) {
+  Widget _buildKeyboardOverlay(_ScanConfirmOverlayState state) {
     return ScanConfirmKeyboardOverlay(
       keyboardOpen: state.keyboardUiVisible,
       ocrTokens: state.ocrTokens,
@@ -770,7 +787,7 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
     );
   }
 
-  Widget _buildFieldsBlock(_ScanConfirmViewState state) {
+  Widget _buildFieldsBlock(_ScanConfirmFormState state) {
     return ScanConfirmFieldsSection(
       barcodeController: _barcodeController,
       nombreController: _nombreController,
@@ -791,26 +808,21 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
       departamentos: _departamentos,
       tipoDocumentoOpciones: _tipoDocumentoOpciones,
       onCiudadChanged: (value) {
-        _updateState((current) => current.copyWith(selectedCiudad: value));
+        _updateFormState((current) => current.copyWith(selectedCiudad: value));
       },
       onTipoDocumentoChanged: (value) {
-        _updateState(
+        _updateFormState(
           (current) => current.copyWith(selectedTipoDocumento: value),
         );
       },
       onAduanaChanged: (value) {
-        _updateState((current) => current.copyWith(isAduana: value));
+        _updateFormState((current) => current.copyWith(isAduana: value));
       },
       onVentanillaChanged: (value) {
-        _updateState(
+        _updateFormState(
           (current) => current.copyWith(selectedVentanillaId: value),
         );
       },
-      highlightBarcode: _barcodeController.text.trim().isEmpty,
-      highlightNombre: _nombreController.text.trim().isEmpty,
-      highlightZona: _zonaController.text.trim().isEmpty,
-      highlightPeso: _pesoController.text.trim().isEmpty,
-      highlightVentanilla: state.selectedVentanillaId == null,
       barcodeFieldKey: _barcodeFieldKey,
       nombreFieldKey: _nombreFieldKey,
       telefonoFieldKey: _telefonoFieldKey,
@@ -820,8 +832,8 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
   }
 }
 
-class _ScanConfirmViewState {
-  const _ScanConfirmViewState({
+class _ScanConfirmFormState {
+  const _ScanConfirmFormState({
     required this.clasificacion,
     required this.selectedCiudad,
     required this.selectedTipoDocumento,
@@ -829,12 +841,6 @@ class _ScanConfirmViewState {
     required this.loadingVentanillas,
     required this.ventanillas,
     required this.selectedVentanillaId,
-    required this.confirming,
-    required this.saveDialogVisible,
-    required this.showSuggestions,
-    required this.keyboardUiVisible,
-    required this.ocrTokens,
-    required this.activeField,
   });
 
   final String clasificacion;
@@ -844,14 +850,8 @@ class _ScanConfirmViewState {
   final bool loadingVentanillas;
   final List<VentanillaOption> ventanillas;
   final int? selectedVentanillaId;
-  final bool confirming;
-  final bool saveDialogVisible;
-  final bool showSuggestions;
-  final bool keyboardUiVisible;
-  final List<String> ocrTokens;
-  final _TargetField activeField;
 
-  _ScanConfirmViewState copyWith({
+  _ScanConfirmFormState copyWith({
     String? clasificacion,
     String? selectedCiudad,
     String? selectedTipoDocumento,
@@ -859,14 +859,8 @@ class _ScanConfirmViewState {
     bool? loadingVentanillas,
     List<VentanillaOption>? ventanillas,
     Object? selectedVentanillaId = _ScanConfirmPageState._unset,
-    bool? confirming,
-    bool? saveDialogVisible,
-    bool? showSuggestions,
-    bool? keyboardUiVisible,
-    List<String>? ocrTokens,
-    _TargetField? activeField,
   }) {
-    return _ScanConfirmViewState(
+    return _ScanConfirmFormState(
       clasificacion: clasificacion ?? this.clasificacion,
       selectedCiudad: selectedCiudad ?? this.selectedCiudad,
       selectedTipoDocumento:
@@ -877,6 +871,60 @@ class _ScanConfirmViewState {
       selectedVentanillaId: selectedVentanillaId == _ScanConfirmPageState._unset
           ? this.selectedVentanillaId
           : selectedVentanillaId as int?,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    return other is _ScanConfirmFormState &&
+        other.clasificacion == clasificacion &&
+        other.selectedCiudad == selectedCiudad &&
+        other.selectedTipoDocumento == selectedTipoDocumento &&
+        other.isAduana == isAduana &&
+        other.loadingVentanillas == loadingVentanillas &&
+        listEquals(other.ventanillas, ventanillas) &&
+        other.selectedVentanillaId == selectedVentanillaId;
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    clasificacion,
+    selectedCiudad,
+    selectedTipoDocumento,
+    isAduana,
+    loadingVentanillas,
+    Object.hashAll(ventanillas),
+    selectedVentanillaId,
+  );
+}
+
+class _ScanConfirmOverlayState {
+  const _ScanConfirmOverlayState({
+    required this.confirming,
+    required this.saveDialogVisible,
+    required this.showSuggestions,
+    required this.keyboardUiVisible,
+    required this.ocrTokens,
+    required this.activeField,
+  });
+
+  final bool confirming;
+  final bool saveDialogVisible;
+  final bool showSuggestions;
+  final bool keyboardUiVisible;
+  final List<String> ocrTokens;
+  final _TargetField activeField;
+
+  _ScanConfirmOverlayState copyWith({
+    bool? confirming,
+    bool? saveDialogVisible,
+    bool? showSuggestions,
+    bool? keyboardUiVisible,
+    List<String>? ocrTokens,
+    _TargetField? activeField,
+  }) {
+    return _ScanConfirmOverlayState(
       confirming: confirming ?? this.confirming,
       saveDialogVisible: saveDialogVisible ?? this.saveDialogVisible,
       showSuggestions: showSuggestions ?? this.showSuggestions,
@@ -889,14 +937,7 @@ class _ScanConfirmViewState {
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) return true;
-    return other is _ScanConfirmViewState &&
-        other.clasificacion == clasificacion &&
-        other.selectedCiudad == selectedCiudad &&
-        other.selectedTipoDocumento == selectedTipoDocumento &&
-        other.isAduana == isAduana &&
-        other.loadingVentanillas == loadingVentanillas &&
-        listEquals(other.ventanillas, ventanillas) &&
-        other.selectedVentanillaId == selectedVentanillaId &&
+    return other is _ScanConfirmOverlayState &&
         other.confirming == confirming &&
         other.saveDialogVisible == saveDialogVisible &&
         other.showSuggestions == showSuggestions &&
@@ -907,13 +948,6 @@ class _ScanConfirmViewState {
 
   @override
   int get hashCode => Object.hash(
-    clasificacion,
-    selectedCiudad,
-    selectedTipoDocumento,
-    isAduana,
-    loadingVentanillas,
-    Object.hashAll(ventanillas),
-    selectedVentanillaId,
     confirming,
     saveDialogVisible,
     showSuggestions,

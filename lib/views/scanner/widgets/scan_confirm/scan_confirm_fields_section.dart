@@ -28,11 +28,6 @@ class ScanConfirmFieldsSection extends StatelessWidget {
     required this.onTipoDocumentoChanged,
     required this.onAduanaChanged,
     required this.onVentanillaChanged,
-    this.highlightBarcode = false,
-    this.highlightNombre = false,
-    this.highlightZona = false,
-    this.highlightPeso = false,
-    this.highlightVentanilla = false,
     this.barcodeFieldKey,
     this.nombreFieldKey,
     this.telefonoFieldKey,
@@ -62,11 +57,6 @@ class ScanConfirmFieldsSection extends StatelessWidget {
   final ValueChanged<String> onTipoDocumentoChanged;
   final ValueChanged<bool> onAduanaChanged;
   final ValueChanged<int> onVentanillaChanged;
-  final bool highlightBarcode;
-  final bool highlightNombre;
-  final bool highlightZona;
-  final bool highlightPeso;
-  final bool highlightVentanilla;
   final Key? barcodeFieldKey;
   final Key? nombreFieldKey;
   final Key? telefonoFieldKey;
@@ -78,29 +68,41 @@ class ScanConfirmFieldsSection extends StatelessWidget {
     return ScanConfirmSectionCard(
       child: Column(
         children: [
-          ScanConfirmInfoField(
-            key: barcodeFieldKey,
-            label: 'Codigo de barras',
-            icon: Icons.qr_code_2_rounded,
-            controller: barcodeController,
-            focusNode: barcodeFocusNode,
-            highlightError: highlightBarcode,
-            textInputAction: TextInputAction.next,
-            onEditingComplete: () {
-              nombreFocusNode.requestFocus();
+          ValueListenableBuilder<TextEditingValue>(
+            valueListenable: barcodeController,
+            builder: (context, value, _) {
+              final hasValue = value.text.trim().isNotEmpty;
+              return ScanConfirmInfoField(
+                key: barcodeFieldKey,
+                label: 'Codigo de barras',
+                icon: Icons.qr_code_2_rounded,
+                controller: barcodeController,
+                focusNode: barcodeFocusNode,
+                highlightError: !hasValue,
+                textInputAction: TextInputAction.next,
+                onEditingComplete: () {
+                  nombreFocusNode.requestFocus();
+                },
+              );
             },
           ),
           const SizedBox(height: 10),
-          ScanConfirmInfoField(
-            key: nombreFieldKey,
-            label: 'Nombre',
-            icon: Icons.badge_outlined,
-            controller: nombreController,
-            focusNode: nombreFocusNode,
-            highlightError: highlightNombre,
-            textInputAction: TextInputAction.next,
-            onEditingComplete: () {
-              telefonoFocusNode.requestFocus();
+          ValueListenableBuilder<TextEditingValue>(
+            valueListenable: nombreController,
+            builder: (context, value, _) {
+              final hasValue = value.text.trim().isNotEmpty;
+              return ScanConfirmInfoField(
+                key: nombreFieldKey,
+                label: 'Nombre',
+                icon: Icons.badge_outlined,
+                controller: nombreController,
+                focusNode: nombreFocusNode,
+                highlightError: !hasValue,
+                textInputAction: TextInputAction.next,
+                onEditingComplete: () {
+                  telefonoFocusNode.requestFocus();
+                },
+              );
             },
           ),
           const SizedBox(height: 10),
@@ -152,37 +154,50 @@ class ScanConfirmFieldsSection extends StatelessWidget {
             loading: loadingVentanillas,
             options: ventanillas,
             value: selectedVentanillaId,
-            highlightError: highlightVentanilla,
+            highlightError: selectedVentanillaId == null,
             onChanged: (value) {
               if (value == null) return;
               onVentanillaChanged(value);
             },
           ),
           const SizedBox(height: 10),
-          ScanConfirmInfoField(
-            key: zonaFieldKey,
-            label: 'Zona',
-            icon: Icons.map_outlined,
-            controller: zonaController,
-            focusNode: zonaFocusNode,
-            highlightError: highlightZona,
-            textInputAction: TextInputAction.next,
-            onEditingComplete: () {
-              pesoFocusNode.requestFocus();
+          ValueListenableBuilder<TextEditingValue>(
+            valueListenable: zonaController,
+            builder: (context, value, _) {
+              final hasValue = value.text.trim().isNotEmpty;
+              return ScanConfirmInfoField(
+                key: zonaFieldKey,
+                label: 'Zona',
+                icon: Icons.map_outlined,
+                controller: zonaController,
+                focusNode: zonaFocusNode,
+                highlightError: !hasValue,
+                textInputAction: TextInputAction.next,
+                onEditingComplete: () {
+                  pesoFocusNode.requestFocus();
+                },
+              );
             },
           ),
           const SizedBox(height: 10),
-          ScanConfirmInfoField(
-            key: pesoFieldKey,
-            label: 'Peso (manual)',
-            icon: Icons.monitor_weight_outlined,
-            controller: pesoController,
-            focusNode: pesoFocusNode,
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            forceUppercase: false,
-            highlightError: highlightPeso,
-            textInputAction: TextInputAction.done,
-            onEditingComplete: () => FocusScope.of(context).unfocus(),
+          ValueListenableBuilder<TextEditingValue>(
+            valueListenable: pesoController,
+            builder: (context, value, _) {
+              final hasValue = value.text.trim().isNotEmpty;
+              return ScanConfirmInfoField(
+                key: pesoFieldKey,
+                label: 'Peso (manual)',
+                icon: Icons.monitor_weight_outlined,
+                controller: pesoController,
+                focusNode: pesoFocusNode,
+                keyboardType:
+                    const TextInputType.numberWithOptions(decimal: true),
+                forceUppercase: false,
+                highlightError: !hasValue,
+                textInputAction: TextInputAction.done,
+                onEditingComplete: () => FocusScope.of(context).unfocus(),
+              );
+            },
           ),
         ],
       ),
