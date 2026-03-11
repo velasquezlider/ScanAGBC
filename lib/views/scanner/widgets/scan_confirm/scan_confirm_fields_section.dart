@@ -35,6 +35,7 @@ class ScanConfirmFieldsSection extends StatelessWidget {
     this.telefonoFieldKey,
     this.zonaFieldKey,
     this.pesoFieldKey,
+    this.ventanillaFieldKey,
   });
 
   final TextEditingController barcodeController;
@@ -64,10 +65,14 @@ class ScanConfirmFieldsSection extends StatelessWidget {
   final Key? telefonoFieldKey;
   final Key? zonaFieldKey;
   final Key? pesoFieldKey;
+  final Key? ventanillaFieldKey;
 
   @override
   Widget build(BuildContext context) {
-    const pesoFormatter = _DecimalInputFormatter(decimalRange: 3);
+    const pesoFormatter = _DecimalInputFormatter(
+      decimalRange: 3,
+      maxIntegerDigits: 3,
+    );
 
     return ScanConfirmSectionCard(
       child: Column(
@@ -160,6 +165,7 @@ class ScanConfirmFieldsSection extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           ScanConfirmVentanillaDropdownField(
+            key: ventanillaFieldKey,
             loading: loadingVentanillas,
             options: ventanillas,
             value: selectedVentanillaId,
@@ -216,9 +222,13 @@ class ScanConfirmFieldsSection extends StatelessWidget {
 }
 
 class _DecimalInputFormatter extends TextInputFormatter {
-  const _DecimalInputFormatter({required this.decimalRange});
+  const _DecimalInputFormatter({
+    required this.decimalRange,
+    required this.maxIntegerDigits,
+  });
 
   final int decimalRange;
+  final int maxIntegerDigits;
 
   @override
   TextEditingValue formatEditUpdate(
@@ -237,10 +247,15 @@ class _DecimalInputFormatter extends TextInputFormatter {
     if (dotIndex != -1) {
       final before = normalized.substring(0, dotIndex);
       var after = normalized.substring(dotIndex + 1).replaceAll('.', '');
+      if (before.length > maxIntegerDigits) {
+        return oldValue;
+      }
       if (after.length > decimalRange) {
         after = after.substring(0, decimalRange);
       }
       normalized = '$before.$after';
+    } else if (normalized.length > maxIntegerDigits) {
+      return oldValue;
     }
 
     var display = normalized;

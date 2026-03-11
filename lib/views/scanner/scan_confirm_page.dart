@@ -12,7 +12,7 @@ import 'widgets/scan_confirm/scan_confirm_header_card.dart';
 import 'widgets/scan_confirm/scan_confirm_keyboard_overlay.dart';
 import 'widgets/scan_confirm/scan_confirm_ocr_section.dart';
 
-enum _TargetField { barcode, nombre, telefono, zona, peso }
+enum _TargetField { barcode, nombre, telefono, zona, peso, ventanilla }
 
 class ScanConfirmPage extends StatefulWidget {
   const ScanConfirmPage({
@@ -51,6 +51,7 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
   final GlobalKey _telefonoFieldKey = GlobalKey();
   final GlobalKey _zonaFieldKey = GlobalKey();
   final GlobalKey _pesoFieldKey = GlobalKey();
+  final GlobalKey _ventanillaFieldKey = GlobalKey();
 
   late final ValueNotifier<_ScanConfirmHeaderState> _headerState;
   late final ValueNotifier<_ScanConfirmFieldsState> _fieldsState;
@@ -314,7 +315,10 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
 
     void runIfCurrent() {
       if (!mounted || requestId != _focusScrollRequestId) return;
-      if (_currentTargetField() != field) return;
+      if (field != _TargetField.ventanilla &&
+          _currentTargetField() != field) {
+        return;
+      }
       _ensureFieldVisible(field);
     }
 
@@ -334,6 +338,7 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
       _TargetField.telefono => _telefonoFieldKey.currentContext,
       _TargetField.zona => _zonaFieldKey.currentContext,
       _TargetField.peso => _pesoFieldKey.currentContext,
+      _TargetField.ventanilla => _ventanillaFieldKey.currentContext,
     };
     if (!mounted || context == null) return;
     if (!_scrollController.hasClients) return;
@@ -372,7 +377,34 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
         return _zonaController;
       case _TargetField.peso:
         return _pesoController;
+      case _TargetField.ventanilla:
+        return _nombreController;
     }
+  }
+
+  void _focusMissingField(_TargetField? field) {
+    if (field == null) return;
+    switch (field) {
+      case _TargetField.barcode:
+        _barcodeFocusNode.requestFocus();
+        break;
+      case _TargetField.nombre:
+        _nombreFocusNode.requestFocus();
+        break;
+      case _TargetField.telefono:
+        _telefonoFocusNode.requestFocus();
+        break;
+      case _TargetField.zona:
+        _zonaFocusNode.requestFocus();
+        break;
+      case _TargetField.peso:
+        _pesoFocusNode.requestFocus();
+        break;
+      case _TargetField.ventanilla:
+        FocusScope.of(context).unfocus();
+        break;
+    }
+    _scheduleEnsureFieldVisible(field, immediate: true);
   }
 
   void _appendToken(String token) {
@@ -454,19 +486,26 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
 
     final selectedVentanillaId = fields.selectedVentanillaId;
     if (selectedVentanillaId == null) {
-      return const _ValidationResult.error('Selecciona una ventanilla.');
+      return const _ValidationResult.error(
+        'Selecciona una ventanilla.',
+        targetField: _TargetField.ventanilla,
+      );
     }
 
     final barcode = _barcodeController.text.trim().toUpperCase();
     if (barcode.isEmpty) {
       return const _ValidationResult.error(
         'El codigo de barras es obligatorio.',
+        targetField: _TargetField.barcode,
       );
     }
 
     final nombre = _nombreController.text.trim().toUpperCase();
     if (nombre.isEmpty) {
-      return const _ValidationResult.error('El nombre es obligatorio.');
+      return const _ValidationResult.error(
+        'El nombre es obligatorio.',
+        targetField: _TargetField.nombre,
+      );
     }
 
     final telefono = _telefonoController.text.trim().replaceAll(
@@ -477,16 +516,25 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
     const observaciones = '';
 
     if (zona.isEmpty) {
-      return const _ValidationResult.error('La zona es obligatoria.');
+      return const _ValidationResult.error(
+        'La zona es obligatoria.',
+        targetField: _TargetField.zona,
+      );
     }
 
     final pesoRaw = _pesoController.text.trim();
     if (pesoRaw.isEmpty) {
-      return const _ValidationResult.error('El peso es obligatorio.');
+      return const _ValidationResult.error(
+        'El peso es obligatorio.',
+        targetField: _TargetField.peso,
+      );
     }
     final peso = double.tryParse(pesoRaw.replaceAll(',', '.'));
     if (peso == null) {
-      return const _ValidationResult.error('El peso debe ser numerico.');
+      return const _ValidationResult.error(
+        'El peso debe ser numerico.',
+        targetField: _TargetField.peso,
+      );
     }
 
     final ventanillaNombre = _selectedVentanillaNombre(
@@ -529,6 +577,7 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
     final validation = _validateAndBuildResult();
     if (validation.errorMessage != null) {
       _showTopMessage(validation.errorMessage!);
+      _focusMissingField(validation.targetField);
       return;
     }
 
@@ -855,6 +904,7 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
       telefonoFieldKey: _telefonoFieldKey,
       zonaFieldKey: _zonaFieldKey,
       pesoFieldKey: _pesoFieldKey,
+      ventanillaFieldKey: _ventanillaFieldKey,
     );
   }
 }
@@ -1007,14 +1057,17 @@ class _ScanConfirmOverlayState {
 }
 
 class _ValidationResult {
-  const _ValidationResult._({this.result, this.errorMessage});
+  const _ValidationResult._({this.result, this.errorMessage, this.targetField});
 
   const _ValidationResult.success(ScanResult result)
     : this._(result: result, errorMessage: null);
 
-  const _ValidationResult.error(String errorMessage)
-    : this._(result: null, errorMessage: errorMessage);
+  const _ValidationResult.error(
+    String errorMessage, {
+    _TargetField? targetField,
+  }) : this._(result: null, errorMessage: errorMessage, targetField: targetField);
 
   final ScanResult? result;
   final String? errorMessage;
+  final _TargetField? targetField;
 }
