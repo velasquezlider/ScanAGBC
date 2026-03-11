@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../../models/ventanilla_option.dart';
 import 'scan_confirm_shared_widgets.dart';
@@ -66,6 +67,8 @@ class ScanConfirmFieldsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    const pesoFormatter = _DecimalInputFormatter(decimalRange: 3);
+
     return ScanConfirmSectionCard(
       child: Column(
         children: [
@@ -199,6 +202,7 @@ class ScanConfirmFieldsSection extends StatelessWidget {
                 keyboardType:
                     const TextInputType.numberWithOptions(decimal: true),
                 forceUppercase: false,
+                inputFormatters: const [pesoFormatter],
                 highlightError: !hasValue,
                 textInputAction: TextInputAction.done,
                 onEditingComplete: () => FocusScope.of(context).unfocus(),
@@ -207,6 +211,47 @@ class ScanConfirmFieldsSection extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _DecimalInputFormatter extends TextInputFormatter {
+  const _DecimalInputFormatter({required this.decimalRange});
+
+  final int decimalRange;
+
+  @override
+  TextEditingValue formatEditUpdate(
+    TextEditingValue oldValue,
+    TextEditingValue newValue,
+  ) {
+    final raw = newValue.text;
+    if (raw.isEmpty) return newValue;
+
+    final hasComma = raw.contains(',') && !raw.contains('.');
+    final separator = hasComma ? ',' : '.';
+    var normalized = raw.replaceAll(',', '.');
+    normalized = normalized.replaceAll(RegExp(r'[^0-9.]'), '');
+
+    final dotIndex = normalized.indexOf('.');
+    if (dotIndex != -1) {
+      final before = normalized.substring(0, dotIndex);
+      var after = normalized.substring(dotIndex + 1).replaceAll('.', '');
+      if (after.length > decimalRange) {
+        after = after.substring(0, decimalRange);
+      }
+      normalized = '$before.$after';
+    }
+
+    var display = normalized;
+    if (separator == ',') {
+      display = normalized.replaceFirst('.', ',');
+    }
+
+    final selectionIndex = display.length;
+    return TextEditingValue(
+      text: display,
+      selection: TextSelection.collapsed(offset: selectionIndex),
     );
   }
 }

@@ -219,6 +219,7 @@ class ScanConfirmInfoField extends StatelessWidget {
     required this.controller,
     required this.focusNode,
     this.forceUppercase = true,
+    this.inputFormatters,
     this.keyboardType,
     this.textInputAction,
     this.onEditingComplete,
@@ -230,6 +231,7 @@ class ScanConfirmInfoField extends StatelessWidget {
   final TextEditingController controller;
   final FocusNode focusNode;
   final bool forceUppercase;
+  final List<TextInputFormatter>? inputFormatters;
   final TextInputType? keyboardType;
   final TextInputAction? textInputAction;
   final VoidCallback? onEditingComplete;
@@ -283,9 +285,10 @@ class ScanConfirmInfoField extends StatelessWidget {
             maxLines: 1,
             keyboardType: keyboardType,
             textCapitalization: TextCapitalization.characters,
-            inputFormatters: forceUppercase
-                ? const [ScanConfirmUpperCaseTextFormatter()]
-                : null,
+            inputFormatters: inputFormatters ??
+                (forceUppercase
+                    ? const [ScanConfirmUpperCaseTextFormatter()]
+                    : null),
             textInputAction: textInputAction,
             onEditingComplete: onEditingComplete,
             scrollPadding: const EdgeInsets.only(bottom: 130),
