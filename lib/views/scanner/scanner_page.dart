@@ -367,7 +367,7 @@ class _ProfileDrawer extends StatelessWidget {
                   child: Opacity(
                     opacity: 0.25,
                     child: Image.asset(
-                      'logo.png',
+                      'assets/images/logo.png',
                       height: 64,
                       fit: BoxFit.contain,
                     ),
@@ -1017,7 +1017,7 @@ class _ScannerOverlay extends StatelessWidget {
               child: IgnorePointer(
                 child: Center(
                   child: Image.asset(
-                    'logo.png',
+                    'assets/images/logo.png',
                     height: 128,
                     fit: BoxFit.contain,
                   ),
