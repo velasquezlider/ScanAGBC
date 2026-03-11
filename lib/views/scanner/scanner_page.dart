@@ -42,6 +42,7 @@ class _ScannerPageState extends State<ScannerPage>
   bool _rememberSession = false;
   bool _useBiometric = false;
   bool _biometricAvailable = false;
+  bool _scanActionLocked = false;
 
   @override
   void initState() {
@@ -117,29 +118,41 @@ class _ScannerPageState extends State<ScannerPage>
   }
 
   Future<void> _scanFromGalleryWithCrop() async {
+    if (_scanActionLocked) return;
     final controller = widget.controller;
     if (controller.isProcessing) return;
 
-    final image = await _imagePicker.pickImage(source: ImageSource.gallery);
-    if (image == null || !mounted) return;
+    _scanActionLocked = true;
+    try {
+      final image = await _imagePicker.pickImage(source: ImageSource.gallery);
+      if (!mounted || image == null) return;
 
-    final hasSelection = await Navigator.of(context).push<bool>(
-          MaterialPageRoute(
-            builder: (_) =>
-                GalleryRoiPage(imagePath: image.path, controller: controller),
-          ),
-        ) ==
-        true;
-    if (!hasSelection || !mounted) return;
-    await _openScanConfirmPage();
+      final hasSelection = await Navigator.of(context).push<bool>(
+            MaterialPageRoute(
+              builder: (_) =>
+                  GalleryRoiPage(imagePath: image.path, controller: controller),
+            ),
+          ) ==
+          true;
+      if (!hasSelection || !mounted) return;
+      await _openScanConfirmPage();
+    } finally {
+      _scanActionLocked = false;
+    }
   }
 
   Future<void> _scanFromCameraAndShowModal() async {
+    if (_scanActionLocked) return;
     final controller = widget.controller;
     if (controller.isProcessing) return;
-    await controller.scanFicha();
-    if (!mounted) return;
-    await _showScanResultModalIfDetected();
+    _scanActionLocked = true;
+    try {
+      await controller.scanFicha();
+      if (!mounted) return;
+      await _showScanResultModalIfDetected();
+    } finally {
+      _scanActionLocked = false;
+    }
   }
 
   Future<void> _showScanResultModalIfDetected() async {
