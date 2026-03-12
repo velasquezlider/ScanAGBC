@@ -187,6 +187,16 @@ class PostgresScanRepository implements ScanRepository {
     if (packageTable == null) return;
     final columns = await _getTableColumnsFor(conn, packageTable);
     final columnTypes = await _getTableColumnTypesFor(conn, packageTable);
+    final barcodeColumn = _pickFirstExistingColumn(columns, const [
+      'barcode',
+      'codigo',
+      'code',
+    ]);
+    final estadoColumn = _pickFirstExistingColumn(columns, const [
+      'estado_id',
+      'fk_estado',
+      'estado',
+    ]);
     final nowUtc = DateTime.now().toUtc();
     final normalizedCode = result.barcodeText.trim().isEmpty
         ? 'SIN-CODIGO'
@@ -213,6 +223,20 @@ class PostgresScanRepository implements ScanRepository {
         ? 'Documento'
         : result.tipoDocumento.trim();
     final normalizedObservaciones = result.observaciones.trim().toUpperCase();
+
+    if (barcodeColumn != null && estadoColumn != null) {
+      final exists = await _barcodeExistsWithEstado(
+        conn: conn,
+        table: packageTable,
+        barcodeColumn: barcodeColumn,
+        estadoColumn: estadoColumn,
+        barcode: normalizedCode,
+        estadoId: _estadoId,
+      );
+      if (exists) {
+        throw StateError('PAQUETE_YA_CLASIFICADO');
+      }
+    }
 
     final sourceValues = <String, dynamic>{
       'name': result.nombre,
@@ -346,6 +370,41 @@ class PostgresScanRepository implements ScanRepository {
         )
         .where((item) => item.id > 0)
         .toList();
+  }
+
+  String? _pickFirstExistingColumn(
+    Set<String> columns,
+    List<String> options,
+  ) {
+    for (final name in options) {
+      if (columns.contains(name)) return name;
+    }
+    return null;
+  }
+
+  Future<bool> _barcodeExistsWithEstado({
+    required PostgreSQLConnection conn,
+    required String table,
+    required String barcodeColumn,
+    required String estadoColumn,
+    required String barcode,
+    required int estadoId,
+  }) async {
+    if (barcode.isEmpty) return false;
+    final rows = await conn.query(
+      '''
+      SELECT 1
+      FROM $table
+      WHERE $barcodeColumn = @barcode
+        AND $estadoColumn = @estadoId
+      LIMIT 1
+      ''',
+      substitutionValues: {
+        'barcode': barcode,
+        'estadoId': estadoId,
+      },
+    );
+    return rows.isNotEmpty;
   }
 
 }

@@ -1,8 +1,10 @@
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../../controllers/scanner_controller.dart';
+import '../../models/scan_result.dart';
 import '../../services/biometric_auth_service.dart';
 import '../../services/session_security_service.dart';
 import '../../theme/app_theme.dart';
@@ -43,6 +45,8 @@ class _ScannerPageState extends State<ScannerPage>
   bool _useBiometric = false;
   bool _biometricAvailable = false;
   bool _scanActionLocked = false;
+  final List<String> _recentCodes = [];
+  String? _lastAddedBarcodeSnapshot;
 
   @override
   void initState() {
@@ -173,6 +177,7 @@ class _ScannerPageState extends State<ScannerPage>
   Future<void> _showScanResultModalIfDetected() async {
     final controller = widget.controller;
     if (!controller.hasDetectedContent) return;
+    _captureRecentCodes();
 
     final continueToConfirm = await showDialog<bool>(
       context: context,
@@ -241,6 +246,7 @@ class _ScannerPageState extends State<ScannerPage>
 
   Future<void> _openScanConfirmPage() async {
     final scannerController = widget.controller;
+    _captureRecentCodes();
     final cameraController = scannerController.cameraController;
     final canPausePreview =
         cameraController != null && cameraController.value.isInitialized;
@@ -261,6 +267,7 @@ class _ScannerPageState extends State<ScannerPage>
               ScanConfirmPage(
                 data: scannerController.lastData!,
                 scanRepository: scannerController.scanRepository,
+                onSaved: _addConfirmedResult,
               ),
           transitionDuration: Duration.zero,
           reverseTransitionDuration: Duration.zero,
@@ -275,6 +282,213 @@ class _ScannerPageState extends State<ScannerPage>
         }
       }
     }
+  }
+
+  void _captureRecentCodes() {
+    final raw = widget.controller.barcodeResult.trim();
+    if (raw.isEmpty || raw == 'Sin detectar') return;
+    if (raw == _lastAddedBarcodeSnapshot) return;
+    _lastAddedBarcodeSnapshot = raw;
+
+    final codes = raw
+        .split('\n')
+        .map((code) => code.trim())
+        .where((code) => code.isNotEmpty)
+        .toList();
+    _insertRecentCodes(codes);
+  }
+
+  void _insertRecentCodes(List<String> codes) {
+    if (codes.isEmpty) return;
+
+    setState(() {
+      for (final code in codes) {
+        _recentCodes.remove(code);
+        _recentCodes.insert(0, code);
+      }
+      if (_recentCodes.length > 12) {
+        _recentCodes.removeRange(12, _recentCodes.length);
+      }
+    });
+  }
+
+  void _addConfirmedResult(ScanResult result) {
+    final code = result.barcodeText.trim();
+    if (code.isEmpty) return;
+    _insertRecentCodes([code]);
+  }
+
+  Future<void> _showRecentCodes() async {
+    if (_recentCodes.isEmpty) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Aun no hay codigos escaneados.')),
+        );
+      }
+      return;
+    }
+
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: Colors.transparent,
+      builder: (context) {
+        return Container(
+          padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
+          decoration: BoxDecoration(
+            color: AppTheme.yellowField,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(18)),
+            border: Border.all(color: AppTheme.blue, width: 1.2),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x331B305F),
+                blurRadius: 18,
+                offset: Offset(0, -6),
+              ),
+            ],
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const Icon(
+                    Icons.list_alt_rounded,
+                    color: AppTheme.blue,
+                    size: 20,
+                  ),
+                  const SizedBox(width: 8),
+                  const Expanded(
+                    child: Text(
+                      'Ultimos codigos escaneados',
+                      style: TextStyle(
+                        color: AppTheme.blue,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 16,
+                      ),
+                    ),
+                  ),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: const Color(0x66FFFFFF),
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(color: const Color(0x661B305F)),
+                    ),
+                    child: Text(
+                      '${_recentCodes.length}',
+                      style: const TextStyle(
+                        color: AppTheme.blue,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 6),
+              const Text(
+                'Toca un codigo para copiarlo.',
+                style: TextStyle(
+                  color: AppTheme.blueMid,
+                  fontWeight: FontWeight.w600,
+                  fontSize: 12,
+                ),
+              ),
+              const SizedBox(height: 12),
+              Flexible(
+                child: ListView.separated(
+                  shrinkWrap: true,
+                  itemCount: _recentCodes.length,
+                  separatorBuilder: (context, index) =>
+                      const SizedBox(height: 8),
+                  itemBuilder: (context, index) {
+                    final code = _recentCodes[index];
+                    return Material(
+                      color: Colors.transparent,
+                      child: InkWell(
+                        onTap: () {
+                          Clipboard.setData(ClipboardData(text: code));
+                          Navigator.of(context).pop();
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Codigo copiado al portapapeles.'),
+                            ),
+                          );
+                        },
+                        borderRadius: BorderRadius.circular(14),
+                        child: Ink(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 10,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(0xCCFFF7E7),
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(
+                              color: const Color(0x661B305F),
+                            ),
+                          ),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 28,
+                                height: 28,
+                                alignment: Alignment.center,
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFFFE9A8),
+                                  borderRadius: BorderRadius.circular(8),
+                                  border: Border.all(
+                                    color: const Color(0x801B305F),
+                                  ),
+                                ),
+                                child: Text(
+                                  '${index + 1}',
+                                  style: const TextStyle(
+                                    color: AppTheme.blue,
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 12,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  code,
+                                  style: const TextStyle(
+                                    color: AppTheme.blue,
+                                    fontWeight: FontWeight.w700,
+                                    letterSpacing: 0.2,
+                                  ),
+                                ),
+                              ),
+                              const Icon(
+                                Icons.copy_rounded,
+                                color: AppTheme.blue,
+                                size: 18,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(height: 10),
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  child: const Text('Cerrar'),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
   }
 
   @override
@@ -312,7 +526,7 @@ class _ScannerPageState extends State<ScannerPage>
         lineAnimation: _lineController,
         onScanFromCamera: _scanFromCameraAndShowModal,
         onScanFromGallery: _scanFromGalleryWithCrop,
-        onOpenConfirmPage: _openScanConfirmPage,
+        onShowRecentCodes: _showRecentCodes,
       ),
     );
   }
@@ -723,14 +937,14 @@ class _ScannerBody extends StatelessWidget {
     required this.lineAnimation,
     required this.onScanFromCamera,
     required this.onScanFromGallery,
-    required this.onOpenConfirmPage,
+    required this.onShowRecentCodes,
   });
 
   final ScannerController controller;
   final Animation<double> lineAnimation;
   final Future<void> Function() onScanFromCamera;
   final Future<void> Function() onScanFromGallery;
-  final Future<void> Function() onOpenConfirmPage;
+  final Future<void> Function() onShowRecentCodes;
 
   static const double _actionsBottomInset = 14.0;
   static const double _actionsOuterPadding = 16.0;
@@ -794,7 +1008,7 @@ class _ScannerBody extends StatelessWidget {
                   controller: controller,
                   onScanFromCamera: onScanFromCamera,
                   onScanFromGallery: onScanFromGallery,
-                  onOpenConfirmPage: onOpenConfirmPage,
+                  onShowRecentCodes: onShowRecentCodes,
                   embedded: true,
                 ),
               ),
@@ -946,14 +1160,14 @@ class _ScanActionsBar extends StatelessWidget {
     required this.controller,
     required this.onScanFromCamera,
     required this.onScanFromGallery,
-    required this.onOpenConfirmPage,
+    required this.onShowRecentCodes,
     this.embedded = false,
   });
 
   final ScannerController controller;
   final Future<void> Function() onScanFromCamera;
   final Future<void> Function() onScanFromGallery;
-  final Future<void> Function() onOpenConfirmPage;
+  final Future<void> Function() onShowRecentCodes;
   final bool embedded;
 
   @override
@@ -987,12 +1201,10 @@ class _ScanActionsBar extends StatelessWidget {
               onPressed: canScan ? onScanFromCamera : null,
             ),
             _ScanActionButton.confirm(
-              icon: Icons.check_circle_outline_rounded,
-              tooltip: 'Confirmar',
+              icon: Icons.list_alt_rounded,
+              tooltip: 'Ultimos codigos',
               compact: true,
-              onPressed: controller.hasDetectedContent
-                  ? onOpenConfirmPage
-                  : null,
+              onPressed: onShowRecentCodes,
             ),
           ],
         );

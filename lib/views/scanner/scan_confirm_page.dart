@@ -21,10 +21,12 @@ class ScanConfirmPage extends StatefulWidget {
     super.key,
     required this.data,
     required this.scanRepository,
+    this.onSaved,
   });
 
   final ScannedFichaData data;
   final ScanRepository scanRepository;
+  final ValueChanged<ScanResult>? onSaved;
 
   @override
   State<ScanConfirmPage> createState() => _ScanConfirmPageState();
@@ -661,6 +663,7 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
     );
 
     var saveSuccess = false;
+    String? saveErrorMessage;
     try {
       await widget.scanRepository.saveScan(result);
       saveSuccess = true;
@@ -668,23 +671,24 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
       if (kDebugMode) {
         debugPrint('Error saving scan: $e');
       }
-      if (mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text(
-              'No se pudo guardar en PostgreSQL. Revisa la conexion.',
-            ),
-          ),
-        );
+      if (e is StateError && e.message == 'PAQUETE_YA_CLASIFICADO') {
+        saveErrorMessage = 'Este paquete ya fue clasificado.';
+      } else {
+        saveErrorMessage =
+            'No se pudo guardar en PostgreSQL. Revisa la conexion.';
       }
     } finally {
       if (mounted) {
         Navigator.of(context, rootNavigator: true).pop();
         _updateOverlayState((current) => current.copyWith(confirming: false));
+        if (saveErrorMessage != null) {
+          _showTopMessage(saveErrorMessage);
+        }
       }
     }
 
     if (saveSuccess && mounted) {
+      widget.onSaved?.call(result);
       Navigator.of(context).pop();
     }
   }
