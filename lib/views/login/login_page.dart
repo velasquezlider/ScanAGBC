@@ -4,8 +4,7 @@ import '../../controllers/login_controller.dart';
 import '../../controllers/scanner_controller.dart';
 import '../../models/user_credentials.dart';
 import '../../repositories/scan_repository.dart';
-import '../../services/biometric_auth_service.dart';
-import '../../services/session_security_service.dart';
+import '../../services/app_services.dart';
 import '../../theme/app_theme.dart';
 import '../scanner/scanner_page.dart';
 
@@ -13,12 +12,14 @@ class LoginPage extends StatefulWidget {
   const LoginPage({
     super.key,
     required this.scanRepository,
+    required this.services,
     required this.isDevMode,
     required this.connectedDatabaseName,
     required this.connectedDatabaseHost,
   });
 
   final ScanRepository scanRepository;
+  final AppServices services;
   final bool isDevMode;
   final String connectedDatabaseName;
   final String connectedDatabaseHost;
@@ -35,8 +36,8 @@ class _LoginPageState extends State<LoginPage> {
   final _passwordController = TextEditingController();
   late final LoginController _loginController;
 
-  final _sessionSecurityService = SessionSecurityService();
-  final _biometricAuthService = BiometricAuthService();
+  late final _sessionSecurityService = widget.services.sessionSecurityService;
+  late final _biometricAuthService = widget.services.biometricAuthService;
 
   final ValueNotifier<bool> _obscurePasswordNotifier = ValueNotifier<bool>(
     true,
@@ -226,6 +227,7 @@ class _LoginPageState extends State<LoginPage> {
               isDevMode: widget.isDevMode,
               connectedDatabaseName: widget.connectedDatabaseName,
               connectedDatabaseHost: widget.connectedDatabaseHost,
+              services: widget.services,
               controller: ScannerController(
                 scanRepository: widget.scanRepository,
               ),

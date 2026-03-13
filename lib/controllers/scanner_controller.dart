@@ -120,7 +120,7 @@ class ScannerController extends ChangeNotifier {
       final photo = await controller.takePicture();
       await _scanFromImagePath(
         photo.path,
-        useRoiFiltering: false,
+        useRoiFiltering: true,
       );
     } catch (_) {
       _status = 'Error al escanear. Intenta nuevamente.';

@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'config/postgres_config.dart';
 import 'repositories/postgres_scan_repository.dart';
 import 'repositories/scan_repository.dart';
+import 'services/app_services.dart';
 import 'theme/app_theme.dart';
 import 'views/login/login_page.dart';
 
@@ -24,6 +25,7 @@ class ScanAgbcApp extends StatelessWidget {
     _postgresConfig,
   );
   static final bool _isDevMode = kDebugMode || _appEnv.toLowerCase() == 'dev';
+  static final AppServices _services = AppServices();
 
   @override
   Widget build(BuildContext context) {
@@ -34,6 +36,7 @@ class ScanAgbcApp extends StatelessWidget {
       theme: AppTheme.buildTheme(),
       home: LoginPage(
         scanRepository: _scanRepository,
+        services: _services,
         isDevMode: _isDevMode,
         connectedDatabaseName: _postgresConfig.database,
         connectedDatabaseHost: _postgresConfig.host,
