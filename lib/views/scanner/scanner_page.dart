@@ -2,6 +2,7 @@ import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../controllers/scanner_controller.dart';
 import '../../models/scan_result.dart';
@@ -47,6 +48,10 @@ class _ScannerPageState extends State<ScannerPage>
   bool _scanActionLocked = false;
   final List<String> _recentCodes = [];
   String? _lastAddedBarcodeSnapshot;
+  SharedPreferences? _prefs;
+
+  static const String _recentCodesKey = 'scanner_recent_codes';
+  static const int _recentCodesLimit = 3;
 
   @override
   void initState() {
@@ -57,6 +62,7 @@ class _ScannerPageState extends State<ScannerPage>
       duration: const Duration(milliseconds: 1600),
     )..repeat(reverse: true);
     _loadSecurityPreferences();
+    _loadRecentCodes();
   }
 
   @override
@@ -306,10 +312,34 @@ class _ScannerPageState extends State<ScannerPage>
         _recentCodes.remove(code);
         _recentCodes.insert(0, code);
       }
-      if (_recentCodes.length > 12) {
-        _recentCodes.removeRange(12, _recentCodes.length);
+      if (_recentCodes.length > _recentCodesLimit) {
+        _recentCodes.removeRange(_recentCodesLimit, _recentCodes.length);
       }
     });
+
+    _persistRecentCodes();
+  }
+
+  Future<void> _loadRecentCodes() async {
+    final prefs = await SharedPreferences.getInstance();
+    final stored = prefs.getStringList(_recentCodesKey) ?? const <String>[];
+    if (!mounted) return;
+    _prefs = prefs;
+    if (stored.isEmpty) return;
+    setState(() {
+      _recentCodes
+        ..clear()
+        ..addAll(stored.take(_recentCodesLimit));
+    });
+  }
+
+  Future<void> _persistRecentCodes() async {
+    final prefs = _prefs ?? await SharedPreferences.getInstance();
+    _prefs = prefs;
+    await prefs.setStringList(
+      _recentCodesKey,
+      List<String>.from(_recentCodes.take(_recentCodesLimit)),
+    );
   }
 
   void _addConfirmedResult(ScanResult result) {

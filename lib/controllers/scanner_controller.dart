@@ -118,7 +118,10 @@ class ScannerController extends ChangeNotifier {
 
     try {
       final photo = await controller.takePicture();
-      await _scanFromImagePath(photo.path);
+      await _scanFromImagePath(
+        photo.path,
+        useRoiFiltering: false,
+      );
     } catch (_) {
       _status = 'Error al escanear. Intenta nuevamente.';
     } finally {
@@ -177,12 +180,14 @@ class ScannerController extends ChangeNotifier {
     Rect? normalizedBarcodeRoi,
     Rect? normalizedOcrRoi,
     Size? imageSize,
+    bool useRoiFiltering = true,
   }) async {
     final barcodeScanner = _barcodeScanner ??= BarcodeScanner();
     final textRecognizer = _textRecognizer ??= TextRecognizer();
     final inputImage = InputImage.fromFilePath(imagePath);
     final resolvedSize = imageSize ?? await _readImageSize(imagePath);
-    final defaultRoi = _buildScanRoi(resolvedSize);
+    final fullRoi = Rect.fromLTWH(0, 0, resolvedSize.width, resolvedSize.height);
+    final defaultRoi = useRoiFiltering ? _buildScanRoi(resolvedSize) : fullRoi;
     final barcodeRoi = normalizedBarcodeRoi == null
         ? defaultRoi
         : _buildRoiFromNormalizedRect(
