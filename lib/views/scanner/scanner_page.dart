@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
@@ -51,6 +53,8 @@ class _ScannerPageState extends State<ScannerPage>
   final List<String> _recentCodes = [];
   String? _lastAddedBarcodeSnapshot;
   SharedPreferences? _prefs;
+  Timer? _persistRecentCodesTimer;
+  bool _recentCodesDirty = false;
 
   static const String _recentCodesKey = 'scanner_recent_codes';
   static const int _recentCodesLimit = 3;
@@ -69,6 +73,10 @@ class _ScannerPageState extends State<ScannerPage>
 
   @override
   void dispose() {
+    _persistRecentCodesTimer?.cancel();
+    if (_recentCodesDirty) {
+      unawaited(_flushRecentCodes());
+    }
     _lineController.dispose();
     widget.controller.dispose();
     super.dispose();
@@ -319,7 +327,7 @@ class _ScannerPageState extends State<ScannerPage>
       }
     });
 
-    _persistRecentCodes();
+    _schedulePersistRecentCodes();
   }
 
   Future<void> _loadRecentCodes() async {
@@ -342,6 +350,21 @@ class _ScannerPageState extends State<ScannerPage>
       _recentCodesKey,
       List<String>.from(_recentCodes.take(_recentCodesLimit)),
     );
+  }
+
+  void _schedulePersistRecentCodes() {
+    _recentCodesDirty = true;
+    _persistRecentCodesTimer?.cancel();
+    _persistRecentCodesTimer = Timer(
+      const Duration(milliseconds: 600),
+      _flushRecentCodes,
+    );
+  }
+
+  Future<void> _flushRecentCodes() async {
+    if (!_recentCodesDirty) return;
+    _recentCodesDirty = false;
+    await _persistRecentCodes();
   }
 
   void _addConfirmedResult(ScanResult result) {

@@ -5,15 +5,33 @@ class BiometricAuthService {
       : _localAuth = localAuth ?? LocalAuthentication();
 
   final LocalAuthentication _localAuth;
+  static const Duration _availabilityCacheTtl = Duration(minutes: 2);
+  bool? _availabilityCache;
+  DateTime? _availabilityCacheAt;
+
+  bool _isCacheFresh() {
+    final cachedAt = _availabilityCacheAt;
+    if (cachedAt == null) return false;
+    return DateTime.now().difference(cachedAt) <= _availabilityCacheTtl;
+  }
 
   Future<bool> isAvailable() async {
+    if (_availabilityCache != null && _isCacheFresh()) {
+      return _availabilityCache!;
+    }
     try {
       final supportsDevice = await _localAuth.isDeviceSupported();
       final canCheck = await _localAuth.canCheckBiometrics;
-      if (!supportsDevice || !canCheck) return false;
+      if (!supportsDevice || !canCheck) {
+        _cacheAvailability(false);
+        return false;
+      }
       final methods = await _localAuth.getAvailableBiometrics();
-      return methods.isNotEmpty;
+      final available = methods.isNotEmpty;
+      _cacheAvailability(available);
+      return available;
     } catch (_) {
+      _cacheAvailability(false);
       return false;
     }
   }
@@ -30,5 +48,15 @@ class BiometricAuthService {
     } catch (_) {
       return false;
     }
+  }
+
+  void _cacheAvailability(bool available) {
+    _availabilityCache = available;
+    _availabilityCacheAt = DateTime.now();
+  }
+
+  void invalidateCache() {
+    _availabilityCache = null;
+    _availabilityCacheAt = null;
   }
 }

@@ -121,6 +121,7 @@ class ScannerController extends ChangeNotifier {
       await _scanFromImagePath(
         photo.path,
         useRoiFiltering: true,
+        deleteImageOnFinish: true,
       );
     } catch (_) {
       _status = 'Error al escanear. Intenta nuevamente.';
@@ -181,58 +182,67 @@ class ScannerController extends ChangeNotifier {
     Rect? normalizedOcrRoi,
     Size? imageSize,
     bool useRoiFiltering = true,
+    bool deleteImageOnFinish = false,
   }) async {
-    final barcodeScanner = _barcodeScanner ??= BarcodeScanner();
-    final textRecognizer = _textRecognizer ??= TextRecognizer();
-    final inputImage = InputImage.fromFilePath(imagePath);
-    final resolvedSize = imageSize ?? await _readImageSize(imagePath);
-    final fullRoi = Rect.fromLTWH(0, 0, resolvedSize.width, resolvedSize.height);
-    final defaultRoi = useRoiFiltering ? _buildScanRoi(resolvedSize) : fullRoi;
-    final barcodeRoi = normalizedBarcodeRoi == null
-        ? defaultRoi
-        : _buildRoiFromNormalizedRect(
-            size: resolvedSize,
-            normalizedRoi: normalizedBarcodeRoi,
-          );
-    final ocrRoi = normalizedOcrRoi == null
-        ? defaultRoi
-        : _buildRoiFromNormalizedRect(
-            size: resolvedSize,
-            normalizedRoi: normalizedOcrRoi,
-          );
-    final responses = await Future.wait([
-      barcodeScanner.processImage(inputImage),
-      textRecognizer.processImage(inputImage),
-    ]);
+    try {
+      final barcodeScanner = _barcodeScanner ??= BarcodeScanner();
+      final textRecognizer = _textRecognizer ??= TextRecognizer();
+      final inputImage = InputImage.fromFilePath(imagePath);
+      final resolvedSize = imageSize ?? await _readImageSize(imagePath);
+      final fullRoi =
+          Rect.fromLTWH(0, 0, resolvedSize.width, resolvedSize.height);
+      final defaultRoi =
+          useRoiFiltering ? _buildScanRoi(resolvedSize) : fullRoi;
+      final barcodeRoi = normalizedBarcodeRoi == null
+          ? defaultRoi
+          : _buildRoiFromNormalizedRect(
+              size: resolvedSize,
+              normalizedRoi: normalizedBarcodeRoi,
+            );
+      final ocrRoi = normalizedOcrRoi == null
+          ? defaultRoi
+          : _buildRoiFromNormalizedRect(
+              size: resolvedSize,
+              normalizedRoi: normalizedOcrRoi,
+            );
+      final responses = await Future.wait([
+        barcodeScanner.processImage(inputImage),
+        textRecognizer.processImage(inputImage),
+      ]);
 
-    final allBarcodes = responses[0] as List<Barcode>;
-    final recognizedText = responses[1] as RecognizedText;
-    final barcodes = allBarcodes
-        .where((barcode) => _rectCenterInRoi(barcode.boundingBox, barcodeRoi))
-        .toList();
-    final ocrRoiBarcodes = allBarcodes
-        .where((barcode) => _rectCenterInRoi(barcode.boundingBox, ocrRoi))
-        .toList();
+      final allBarcodes = responses[0] as List<Barcode>;
+      final recognizedText = responses[1] as RecognizedText;
+      final barcodes = allBarcodes
+          .where((barcode) => _rectCenterInRoi(barcode.boundingBox, barcodeRoi))
+          .toList();
+      final ocrRoiBarcodes = allBarcodes
+          .where((barcode) => _rectCenterInRoi(barcode.boundingBox, ocrRoi))
+          .toList();
 
-    final barcodeText = _collectBarcodes(barcodes);
-    final ocrText = _extractTextFromRoiWithoutBarcodes(
-      recognizedText,
-      ocrRoiBarcodes,
-      ocrRoi,
-    );
+      final barcodeText = _collectBarcodes(barcodes);
+      final ocrText = _extractTextFromRoiWithoutBarcodes(
+        recognizedText,
+        ocrRoiBarcodes,
+        ocrRoi,
+      );
 
-    final normalizedBarcodeText = barcodeText.trim();
-    final normalizedOcrText = ocrText.trim();
-    final nothingDetected =
-        normalizedBarcodeText.isEmpty && normalizedOcrText.isEmpty;
+      final normalizedBarcodeText = barcodeText.trim();
+      final normalizedOcrText = ocrText.trim();
+      final nothingDetected =
+          normalizedBarcodeText.isEmpty && normalizedOcrText.isEmpty;
 
-    await _applyScanOutput(
-      barcodeText: normalizedBarcodeText,
-      ocrText: normalizedOcrText,
-      statusMessage: nothingDetected
-          ? 'No se detecto informacion. Ajusta distancia, luz y encuadre.'
-          : 'Resultados detectados.',
-    );
+      await _applyScanOutput(
+        barcodeText: normalizedBarcodeText,
+        ocrText: normalizedOcrText,
+        statusMessage: nothingDetected
+            ? 'No se detecto informacion. Ajusta distancia, luz y encuadre.'
+            : 'Resultados detectados.',
+      );
+    } finally {
+      if (deleteImageOnFinish) {
+        await _cleanupScanImage(imagePath);
+      }
+    }
   }
 
   Future<void> _applyScanOutput({
@@ -351,6 +361,17 @@ class ScannerController extends ChangeNotifier {
       if (lineRect.overlaps(barcodeRect.inflate(6))) return true;
     }
     return false;
+  }
+
+  Future<void> _cleanupScanImage(String imagePath) async {
+    try {
+      final file = File(imagePath);
+      if (await file.exists()) {
+        await file.delete();
+      }
+    } catch (_) {
+      // Ignore cleanup failures for temporary camera images.
+    }
   }
 
   @override

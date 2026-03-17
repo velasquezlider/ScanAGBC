@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bcrypt/bcrypt.dart';
 import 'package:flutter/foundation.dart';
 import 'package:postgres/postgres.dart';
@@ -15,6 +17,8 @@ class PostgresScanRepository implements ScanRepository {
   PostgreSQLConnection? _connection;
   static const int _estadoId = 25;
   static const int _defaultVentanillaId = 1;
+  static const Duration _connectTimeout = Duration(seconds: 8);
+  static const Duration _queryTimeout = Duration(seconds: 6);
 
   Future<PostgreSQLConnection> _getConnection() async {
     if (_connection != null && _connection!.isClosed == false) {
@@ -29,7 +33,7 @@ class PostgresScanRepository implements ScanRepository {
       password: config.password,
       useSSL: config.useSsl,
     );
-    await connection.open();
+    await connection.open().timeout(_connectTimeout);
     _connection = connection;
     return connection;
   }
@@ -46,7 +50,8 @@ class PostgresScanRepository implements ScanRepository {
     final usersColumns = await _getTableColumnsFor(conn, 'users');
     final hasDeletedAt = usersColumns.contains('deleted_at');
 
-    final rows = await conn.query(
+    final rows = await _queryWithTimeout(
+      conn,
       '''
       SELECT password
       FROM users
@@ -66,7 +71,10 @@ class PostgresScanRepository implements ScanRepository {
     if (storedHash.startsWith(r'$2a$') ||
         storedHash.startsWith(r'$2b$') ||
         storedHash.startsWith(r'$2y$')) {
-      return BCrypt.checkpw(password, storedHash);
+      return compute(
+        _bcryptCheckPassword,
+        {'password': password, 'hash': storedHash},
+      );
     }
     return false;
   }
@@ -93,7 +101,8 @@ class PostgresScanRepository implements ScanRepository {
     PostgreSQLConnection conn,
     String tableName,
   ) async {
-    final rows = await conn.query(
+    final rows = await _queryWithTimeout(
+      conn,
       '''
       SELECT column_name
       FROM information_schema.columns
@@ -111,7 +120,8 @@ class PostgresScanRepository implements ScanRepository {
     PostgreSQLConnection conn,
     String tableName,
   ) async {
-    final rows = await conn.query(
+    final rows = await _queryWithTimeout(
+      conn,
       '''
       SELECT column_name, data_type
       FROM information_schema.columns
@@ -150,7 +160,7 @@ class PostgresScanRepository implements ScanRepository {
       _normalizePhoneForIntegerColumn(digits);
 
   Future<Set<String>> _getPublicTableNames(PostgreSQLConnection conn) async {
-    final rows = await conn.query('''
+    final rows = await _queryWithTimeout(conn, '''
       SELECT table_name
       FROM information_schema.tables
       WHERE table_schema = 'public'
@@ -293,18 +303,22 @@ class PostgresScanRepository implements ScanRepository {
     }
 
     if (values.isEmpty) {
-      await conn.query('INSERT INTO $packageTable DEFAULT VALUES');
+      await _queryWithTimeout(conn, 'INSERT INTO $packageTable DEFAULT VALUES');
       return;
     }
 
     final columnsSql = values.keys.join(', ');
     final placeholdersSql = values.keys.map((key) => '@$key').join(', ');
-    await conn.query('''
+    await _queryWithTimeout(
+      conn,
+      '''
       INSERT INTO $packageTable
       ($columnsSql)
       VALUES
       ($placeholdersSql)
-      ''', substitutionValues: values);
+      ''',
+      substitutionValues: values,
+    );
   }
 
   String? _pickExistingTable(Set<String> existingTables, List<String> options) {
@@ -349,7 +363,7 @@ class PostgresScanRepository implements ScanRepository {
         : null;
     final labelExpression = labelColumn ?? '$idColumn::text';
 
-    final rows = await conn.query('''
+    final rows = await _queryWithTimeout(conn, '''
       SELECT $idColumn AS id,
              $labelExpression AS label
       FROM $ventanillasTable
@@ -391,7 +405,8 @@ class PostgresScanRepository implements ScanRepository {
     required int estadoId,
   }) async {
     if (barcode.isEmpty) return false;
-    final rows = await conn.query(
+    final rows = await _queryWithTimeout(
+      conn,
       '''
       SELECT 1
       FROM $table
@@ -407,4 +422,21 @@ class PostgresScanRepository implements ScanRepository {
     return rows.isNotEmpty;
   }
 
+  Future<List<List<dynamic>>> _queryWithTimeout(
+    PostgreSQLConnection conn,
+    String sql, {
+    Map<String, dynamic>? substitutionValues,
+  }) {
+    return conn
+        .query(sql, substitutionValues: substitutionValues)
+        .timeout(_queryTimeout);
+  }
+
+}
+
+bool _bcryptCheckPassword(Map<String, String> input) {
+  final password = input['password'] ?? '';
+  final hash = input['hash'] ?? '';
+  if (password.isEmpty || hash.isEmpty) return false;
+  return BCrypt.checkpw(password, hash);
 }
