@@ -27,6 +27,8 @@ class ScanConfirmValidationResult {
 class ScanConfirmValidator {
   const ScanConfirmValidator._();
 
+  static const List<String> _validBarcodePrefixes = ['R', 'U', 'L'];
+
   static ScanConfirmValidationResult validate({
     required int? ventanillaId,
     required String barcode,
@@ -44,6 +46,13 @@ class ScanConfirmValidator {
     if (barcode.trim().isEmpty) {
       return const ScanConfirmValidationResult(
         errorMessage: AppStrings.errorBarcodeRequired,
+        fieldKey: ScanConfirmFieldKeys.barcode,
+      );
+    }
+    final prefix = barcode.trim().substring(0, 1).toUpperCase();
+    if (!_validBarcodePrefixes.contains(prefix)) {
+      return const ScanConfirmValidationResult(
+        errorMessage: AppStrings.errorBarcodeInvalid,
         fieldKey: ScanConfirmFieldKeys.barcode,
       );
     }

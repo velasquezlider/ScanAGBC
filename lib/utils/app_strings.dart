@@ -16,6 +16,7 @@ class AppStrings {
   static const String errorSelectVentanilla = 'Selecciona una ventanilla.';
   static const String errorBarcodeRequired =
       'El codigo de barras es obligatorio.';
+  static const String errorBarcodeInvalid = 'Codigo de barra incorrecto.';
   static const String errorNombreRequired = 'El nombre es obligatorio.';
   static const String errorZonaRequired = 'La zona es obligatoria.';
   static const String errorPesoRequired = 'El peso es obligatorio.';
