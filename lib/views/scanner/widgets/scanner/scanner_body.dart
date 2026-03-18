@@ -29,7 +29,9 @@ class ScannerBody extends StatelessWidget {
       _actionsInnerPadding * 2 + _actionButtonHeight;
 
   double _hintBottomInset(BuildContext context) {
+    final safeBottom = MediaQuery.of(context).viewPadding.bottom;
     final bottom =
+        safeBottom +
         _actionsBottomInset +
         _actionsOuterPadding +
         _actionsEstimatedHeight +
@@ -46,6 +48,7 @@ class ScannerBody extends StatelessWidget {
         controller.scanListenable,
       ]),
       builder: (context, _) {
+        final safeBottom = MediaQuery.of(context).viewPadding.bottom;
         return Stack(
           fit: StackFit.expand,
           children: [
@@ -62,7 +65,7 @@ class ScannerBody extends StatelessWidget {
             Positioned(
               left: 16,
               right: 16,
-              bottom: 14,
+              bottom: 14 + safeBottom,
               child: Container(
                 padding: const EdgeInsets.fromLTRB(10, 10, 10, 10),
                 decoration: BoxDecoration(
