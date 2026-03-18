@@ -34,12 +34,10 @@ class ScanConfirmKeyboardOverlay extends StatelessWidget {
 
     final keyboardInset = MediaQuery.viewInsetsOf(context).bottom;
     final safeBottom = MediaQuery.viewPaddingOf(context).bottom;
-    final effectiveKeyboardOpen = keyboardOpen || keyboardInset > 0;
     final baseBottom = keyboardInset > 0 ? keyboardInset + 12 : safeBottom + 16;
 
     final canShowSuggestions = ocrTokens.isNotEmpty;
-    final showSuggestionsRibbon =
-        effectiveKeyboardOpen && canShowSuggestions && showSuggestions;
+    final showSuggestionsRibbon = canShowSuggestions && showSuggestions;
     final visibleTokenCount = showSuggestionsRibbon
         ? (ocrTokens.length < maxVisibleSuggestionTokens
               ? ocrTokens.length
@@ -75,7 +73,7 @@ class ScanConfirmKeyboardOverlay extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               _OcrToggleButton(
-                enabled: effectiveKeyboardOpen && canShowSuggestions,
+                enabled: canShowSuggestions,
                 active: showSuggestionsRibbon,
                 onPressed: onToggleSuggestions,
               ),

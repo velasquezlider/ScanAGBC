@@ -253,10 +253,27 @@ class ScannerController extends ChangeNotifier {
     _barcodeResult = barcodeText.isEmpty ? 'Sin detectar' : barcodeText;
     _ocrResult = ocrText.isEmpty ? 'Sin detectar' : ocrText;
     _status = statusMessage;
-    _lastData = await compute(
-      parseScannedFichaData,
-      {'barcodeText': barcodeText, 'ocrText': ocrText},
-    );
+    try {
+      _lastData = await compute(
+        parseScannedFichaData,
+        {'barcodeText': barcodeText, 'ocrText': ocrText},
+      );
+    } catch (e) {
+      try {
+        _lastData = parseScannedFichaData(
+          {'barcodeText': barcodeText, 'ocrText': ocrText},
+        );
+      } catch (e) {
+        _lastData = ScannedFichaData(
+          barcode: barcodeText.trim(),
+          nombre: '',
+          direccion: '',
+          telefono: '',
+          ocrRaw: ocrText,
+          ocrTokens: const [],
+        );
+      }
+    }
     _notifyScanUi();
   }
 

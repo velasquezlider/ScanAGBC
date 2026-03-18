@@ -277,6 +277,18 @@ class _ScannerPageState extends State<ScannerPage>
 
     try {
       if (!mounted || !scannerController.hasDetectedContent) return;
+      if (scannerController.lastData == null) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text(
+                'No se pudo preparar los datos escaneados. Intenta nuevamente.',
+              ),
+            ),
+          );
+        }
+        return;
+      }
       await Navigator.of(context).push(
         PageRouteBuilder(
           pageBuilder: (context, animation, secondaryAnimation) =>

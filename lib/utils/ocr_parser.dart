@@ -17,7 +17,19 @@ ScannedFichaData parseScannedFichaData(Map<String, String> payload) {
 
   final normalizedOcrText = ocrText
       .replaceAll('\u00A0', ' ')
-      .replaceAll('\t', ' ');
+      .replaceAll('\u2007', ' ')
+      .replaceAll('\u202F', ' ')
+      .replaceAll('\u200B', '')
+      .replaceAll('\u200C', '')
+      .replaceAll('\u200D', '')
+      .replaceAll('\uFEFF', '')
+      .replaceAll('\u2060', '')
+      .replaceAll('\r', '\n')
+      .replaceAll('\u2028', '\n')
+      .replaceAll('\u2029', '\n')
+      .replaceAll('\t', ' ')
+      .replaceAll(RegExp(r'[•‣∙·◦▪■◆●]'), '')
+      .replaceAll(RegExp(r'[–—]'), '-');
 
   final lines = normalizedOcrText
       .split('\n')
@@ -25,13 +37,26 @@ ScannedFichaData parseScannedFichaData(Map<String, String> payload) {
       .where((line) => line.isNotEmpty)
       .toList();
 
+  final barcodeFromOcr = barcodeText.trim().isEmpty
+      ? _extractBarcodeFromOcr(lines)
+      : null;
+
+  final barcodeValue =
+      barcodeText.trim().isEmpty ? (barcodeFromOcr ?? '') : _firstLine(barcodeText);
+
   final nombre =
-          _sanitizeNameCandidate(
+          _coerceNameCandidate(
+            lines,
             _extractByLabel(
               lines,
               labels: const ['nombre', 'destinatario', 'cliente'],
             ),
           ) ??
+      _extractNameAfterLabel(
+        lines,
+        labels: const ['ship to', 'envio', 'envío', 'destino'],
+      ) ??
+      _extractNameFromMixedLine(lines) ??
       extractLikelyName(lines) ??
       '';
   final nombreFinal = _sanitizeNameCandidate(nombre) ?? '';
@@ -47,13 +72,120 @@ ScannedFichaData parseScannedFichaData(Map<String, String> payload) {
   final telefono = extractPhone(lines) ?? '';
 
   return ScannedFichaData(
-    barcode: _firstLine(barcodeText),
+    barcode: barcodeValue,
     nombre: nombreFinal,
     direccion: direccion,
     telefono: telefono,
     ocrRaw: ocrText,
     ocrTokens: _parseOcrTokens(ocrText),
   );
+}
+
+String? _extractNameAfterLabel(List<String> lines, {required List<String> labels}) {
+  if (lines.isEmpty) return null;
+  for (var i = 0; i < lines.length; i++) {
+    final line = lines[i];
+    final lower = line.toLowerCase();
+    var matched = false;
+    for (final label in labels) {
+      if (lower.contains(label)) {
+        matched = true;
+        break;
+      }
+    }
+    if (!matched) continue;
+
+    // Look ahead a few lines for the best name candidate.
+    String? best;
+    var bestScore = -999;
+    for (var j = i + 1; j < lines.length && j <= i + 4; j++) {
+      final candidate = lines[j].trim();
+      if (candidate.isEmpty) continue;
+      if (RegExp(r'\d').hasMatch(candidate)) continue;
+      final candidateLower = candidate.toLowerCase();
+      if (_normalizedContainsAny(candidateLower, _addressStopwords) ||
+          _normalizedContainsAny(candidateLower, _nameContextStopwords) ||
+          _normalizedContainsAny(candidateLower, _phoneLabels)) {
+        continue;
+      }
+      final score = _scoreNameCandidate(
+        line: candidate,
+        lineIndex: j,
+        totalLines: lines.length,
+      );
+      if (score > bestScore) {
+        bestScore = score;
+        best = candidate;
+      }
+    }
+    if (best != null && bestScore >= 3) return best;
+  }
+  return null;
+}
+
+String? _extractNameFromMixedLine(List<String> lines) {
+  if (lines.isEmpty) return null;
+  final stopwords = <String>{
+    ..._addressStopwords,
+    'zona',
+    'barrio',
+    'av',
+    'avenida',
+    'calle',
+    'direccion',
+    'dirección',
+  };
+
+  for (final line in lines) {
+    final lower = line.toLowerCase();
+    for (final word in stopwords) {
+      final idx = lower.indexOf(word);
+      if (idx <= 1) continue;
+      final candidate = line.substring(0, idx).trim();
+      if (candidate.isEmpty) continue;
+      if (RegExp(r'\d').hasMatch(candidate)) continue;
+      final score = _scoreNameCandidate(
+        line: candidate,
+        lineIndex: 0,
+        totalLines: lines.length,
+      );
+      if (score >= 3) return candidate;
+    }
+  }
+  return null;
+}
+
+String? _coerceNameCandidate(List<String> lines, String? value) {
+  if (value == null) return null;
+  var cleaned = value.trim();
+  if (cleaned.isEmpty) return null;
+  cleaned = cleaned.replaceAll(RegExp(r'^[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ]+'), '');
+  cleaned = cleaned.replaceAll(RegExp(r'[\s:]+$'), '').trim();
+  if (cleaned.isEmpty) return null;
+
+  if (RegExp(r'\d').hasMatch(cleaned)) return null;
+  if (_normalizedContainsAny(cleaned.toLowerCase(), _nameContextStopwords)) {
+    return null;
+  }
+  if (_normalizedContainsAny(cleaned.toLowerCase(), _addressStopwords)) {
+    return null;
+  }
+  if (_normalizedContainsAny(cleaned.toLowerCase(), _phoneLabels)) {
+    return null;
+  }
+  if (_isBoliviaDepartmentLine(cleaned) ||
+      _containsBoliviaDepartmentMention(cleaned)) {
+    return null;
+  }
+
+  final index = lines.indexWhere((line) => line.trim() == value.trim());
+  final score = _scoreNameCandidate(
+    line: cleaned,
+    lineIndex: index >= 0 ? index : 0,
+    totalLines: lines.length,
+  );
+  if (score < 3) return null;
+  return cleaned;
 }
 
 List<String> _parseOcrTokens(String raw) {
@@ -73,6 +205,18 @@ String _firstLine(String text) {
   return trimmed.split('\n').first.trim();
 }
 
+String? _extractBarcodeFromOcr(List<String> lines) {
+  final regex = RegExp(r'[RUL][A-Z]?\d{7,12}[A-Z]{2}');
+  for (final line in lines) {
+    final compact = line.toUpperCase().replaceAll(RegExp(r'[^A-Z0-9]'), '');
+    final match = regex.firstMatch(compact);
+    if (match != null) {
+      return match.group(0);
+    }
+  }
+  return null;
+}
+
 String? _extractByLabel(List<String> lines, {required List<String> labels}) {
   for (var i = 0; i < lines.length; i++) {
     final line = lines[i];
@@ -81,7 +225,19 @@ String? _extractByLabel(List<String> lines, {required List<String> labels}) {
       if (!lower.contains(label)) continue;
       if (_isLikelyLabelOnlyLine(line, label) && i + 1 < lines.length) {
         final nextLine = lines[i + 1].trim();
-        if (nextLine.isNotEmpty) return nextLine;
+        if (nextLine.isEmpty) continue;
+        final nextLower = nextLine.toLowerCase();
+        final looksLikeAnotherLabel = labels.any(
+          (candidate) => _isLikelyLabelOnlyLine(nextLine, candidate),
+        );
+        final isGenericLabel =
+            _normalizedContainsAny(nextLower, _nameContextStopwords) ||
+            _normalizedContainsAny(nextLower, _addressStopwords) ||
+            _normalizedContainsAny(nextLower, _phoneLabels);
+        if (looksLikeAnotherLabel || isGenericLabel) {
+          continue;
+        }
+        return nextLine;
       }
       if (line.contains(':')) {
         final parts = line.split(':');
@@ -91,7 +247,10 @@ String? _extractByLabel(List<String> lines, {required List<String> labels}) {
         }
       }
       final replaced = line
-          .replaceAll(RegExp('(?i)$label'), '')
+          .replaceAll(
+            RegExp(RegExp.escape(label), caseSensitive: false),
+            '',
+          )
           .replaceAll('-', ' ')
           .trim();
       if (replaced.isNotEmpty) return replaced;
@@ -500,6 +659,14 @@ const List<String> _nameContextStopwords = [
   'nombre',
   'destinatario',
   'cliente',
+  'ship',
+  'ship to',
+  'envio',
+  'envío',
+  'destino',
+  'to',
+  'campos',
+  'clave',
   'ficha',
   'tecnica',
   'ficha tecnica',
@@ -518,6 +685,10 @@ const List<String> _nameContextStopwords = [
   'telefono',
   'celular',
   'whatsapp',
+  'banco',
+  'agencia',
+  'central',
+  'sucursal',
   'factura',
   'codigo',
   'cod',
@@ -539,6 +710,22 @@ const List<String> _phoneLabels = [
   'whatsapp',
   'wsp',
   'movil',
+];
+
+const List<String> _addressStopwords = [
+  'direccion',
+  'dirección',
+  'domicilio',
+  'calle',
+  'avenida',
+  'av ',
+  'zona',
+  'barrio',
+  'nro',
+  'numero',
+  'postal',
+  'ciudad',
+  'departamento',
 ];
 
 const List<String> _nonPhoneNumberContextWords = [
