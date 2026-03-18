@@ -80,6 +80,12 @@ class PostgresScanRepository implements ScanRepository {
   }
 
   @override
+  Future<void> ensureConnection() async {
+    final conn = await _getConnection();
+    await _queryWithTimeout(conn, 'SELECT 1');
+  }
+
+  @override
   Future<void> saveScan(ScanResult result) async {
     final conn = await _getConnection();
     final codePrefix = _barcodePrefix(result.barcodeText);

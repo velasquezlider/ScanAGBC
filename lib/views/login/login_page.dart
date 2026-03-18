@@ -120,7 +120,10 @@ class _LoginPageState extends State<LoginPage> {
       if (biometricEnabled) {
         await _tryBiometricLogin();
       } else if (!biometricEnabled && sessionFresh) {
-        _goToScanner(_savedSessionEmail!);
+        final canConnect = await _ensureDatabaseConnection();
+        if (canConnect) {
+          _goToScanner(_savedSessionEmail!);
+        }
       }
     }
 
@@ -154,10 +157,28 @@ class _LoginPageState extends State<LoginPage> {
     if (!mounted || _navigatingToScanner) return;
 
     if (authenticated) {
+      final canConnect = await _ensureDatabaseConnection();
+      if (!canConnect) {
+        _bootstrappingNotifier.value = false;
+        return;
+      }
       await _sessionSecurityService.saveLastAuthAt(DateTime.now());
       _goToScanner(_savedSessionEmail!);
     } else {
       _bootstrappingNotifier.value = false;
+    }
+  }
+
+  Future<bool> _ensureDatabaseConnection() async {
+    try {
+      await widget.scanRepository.ensureConnection();
+      return true;
+    } catch (error) {
+      if (!mounted) return false;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(_loginController.readableDbError(error))),
+      );
+      return false;
     }
   }
 
