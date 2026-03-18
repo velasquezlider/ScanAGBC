@@ -67,7 +67,7 @@ body {
   padding: 42px clamp(32px, 4.2vw, 52px) 48px;
   border: 1px solid var(--stroke);
   box-shadow: 0 24px 60px var(--shadow);
-  min-height: 900px;
+  min-height: 1020px;
 }
 
 .stage__header {
@@ -150,14 +150,14 @@ body {
 .slide__eyebrow {
   text-transform: uppercase;
   letter-spacing: 0.22em;
-  font-size: 0.85rem;
+  font-size: 1rem;
   font-weight: 700;
   color: var(--aqua);
   margin-bottom: 12px;
 }
 
 .slide__title {
-  font-size: clamp(2.9rem, 3.6vw, 4rem);
+  font-size: clamp(3.4rem, 4.2vw, 4.6rem);
   margin: 0 0 16px;
   line-height: 1.1;
 }
@@ -167,7 +167,7 @@ body {
 }
 
 .slide__body {
-  font-size: 1.4rem;
+  font-size: 1.7rem;
   color: var(--ink-soft);
   margin: 0 0 20px;
   max-width: 700px;
@@ -186,7 +186,7 @@ body {
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.8);
   border: 1px solid rgba(15, 28, 58, 0.08);
-  font-size: 1.25rem;
+  font-size: 1.45rem;
 }
 
 .barcode-panel {
@@ -226,7 +226,7 @@ body {
   margin: 10px 0 0;
   font-weight: 700;
   letter-spacing: 1.6px;
-  font-size: 1.9rem;
+  font-size: 2.2rem;
 }
 
 .barcode-card__bottom {
@@ -247,13 +247,13 @@ body {
 .barcode-label {
   margin: 0 0 6px;
   font-weight: 700;
-  font-size: 1.3rem;
+  font-size: 1.5rem;
   letter-spacing: 0.08em;
 }
 
 .barcode-line {
   margin: 0 0 4px;
-  font-size: 1.35rem;
+  font-size: 1.55rem;
   color: #1e2a44;
 }
 
@@ -261,7 +261,7 @@ body {
   margin: 6px 0 0;
   padding-left: 18px;
   color: var(--ink-soft);
-  font-size: 1.2rem;
+  font-size: 1.35rem;
   display: grid;
   gap: 4px;
 }
@@ -269,7 +269,7 @@ body {
 .barcode-meta-title {
   margin: 0;
   font-weight: 700;
-  font-size: 1.3rem;
+  font-size: 1.5rem;
 }
 
 .slide__stats {
@@ -282,13 +282,13 @@ body {
 .stat__value {
   margin: 0 0 4px;
   font-weight: 700;
-  font-size: 1.35rem;
+  font-size: 1.6rem;
 }
 
 .stat__label {
   margin: 0;
   color: var(--ink-soft);
-  font-size: 1rem;
+  font-size: 1.15rem;
 }
 
 .slide__cta {
@@ -301,7 +301,7 @@ body {
   border: none;
   background: linear-gradient(135deg, var(--accent), var(--accent-strong));
   color: #fff;
-  padding: 14px 24px;
+  padding: 16px 28px;
   border-radius: 12px;
   font-weight: 700;
   cursor: pointer;
@@ -318,7 +318,7 @@ body {
 .slide__footnote {
   margin-top: 12px;
   color: var(--ink-soft);
-  font-size: 0.9rem;
+  font-size: 1.05rem;
 }
 
 .device {
@@ -332,8 +332,9 @@ body {
 .device__frame {
   width: min(475px, 90vw);
   aspect-ratio: 9 / 19.5;
+  height: 1020px;
   border-radius: 44px;
-  padding: 12px 5px 4px;
+  padding: 18px 14px;
   background: linear-gradient(160deg, #1c2742, #0f1426);
   box-shadow: 0 28px 60px rgba(12, 18, 36, 0.35);
   position: relative;
@@ -355,7 +356,7 @@ body {
   width: 100%;
   height: 100%;
   background: #0b1329;
-  border-radius: 30px;
+  border-radius: 32px;
   overflow: hidden;
   position: relative;
 }
@@ -364,8 +365,8 @@ body {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transform: translate(var(--capture-shift-x, 0px), var(--capture-shift-y, 10px))
-    scale(var(--capture-scale, 1.12));
+  transform: translate(var(--capture-shift-x, 0px), var(--capture-shift-y, 18px))
+    scale(var(--capture-scale, 1.06));
   transform-origin: center;
   display: block;
 }
