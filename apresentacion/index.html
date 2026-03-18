@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ScanAGBC - Presentacion</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="bg-orbit"></div>
+    <div class="bg-grid"></div>
+
+    <main class="deck">
+      <section class="stage" aria-live="polite">
+        <header class="stage__header">
+          <div class="brand">
+            <div class="brand__mark">SA</div>
+            <div>
+              <p class="brand__name">ScanAGBC</p>
+              <p class="brand__tag">Clasificacion rapida con OCR y codigos</p>
+            </div>
+          </div>
+          <div class="nav">
+            <button id="prevSlide" class="nav__btn" type="button">Anterior</button>
+            <button id="nextSlide" class="nav__btn nav__btn--primary" type="button">
+              Siguiente
+            </button>
+          </div>
+        </header>
+
+        <div class="slides">
+          <article class="slide is-active">
+            <div class="slide__eyebrow">Inicio</div>
+            <h1 class="slide__title">Objetivos de <span>ScanAGBC</span></h1>
+            <p class="slide__body">
+              Simplificar el registro de paqueteria con OCR y codigos de barras,
+              reduciendo errores y tiempos de atencion.
+            </p>
+            <div class="slide__stats">
+              <div>
+                <p class="stat__value">Rapidez</p>
+                <p class="stat__label">Menos pasos por registro</p>
+              </div>
+              <div>
+                <p class="stat__value">Trazabilidad</p>
+                <p class="stat__label">Datos consistentes</p>
+              </div>
+              <div>
+                <p class="stat__value">Android 9+</p>
+                <p class="stat__label">Compatibilidad</p>
+              </div>
+            </div>
+          </article>
+
+          <article class="slide">
+            <div class="slide__eyebrow">Flujo</div>
+            <h2 class="slide__title">Inicio de sesion seguro.</h2>
+            <p class="slide__body">
+              El usuario ingresa con sus credenciales y puede habilitar huella
+              para agilizar el acceso.
+            </p>
+            <ul class="slide__list">
+              <li>Validacion de credenciales</li>
+              <li>Recordatorio de sesion</li>
+              <li>Acceso rapido con biometria</li>
+            </ul>
+          </article>
+
+          <article class="slide">
+            <div class="slide__eyebrow">Flujo</div>
+            <h2 class="slide__title">Activacion de camara y reconocimiento.</h2>
+            <p class="slide__body">
+              La camara se activa y el sistema detecta automaticamente codigo de barras y texto OCR.
+            </p>
+            <ul class="slide__list">
+              <li>Lectura simultanea de codigo y texto</li>
+              <li>Estado de escaneo en pantalla</li>
+              <li>Resultados inmediatos</li>
+            </ul>
+          </article>
+
+          <article class="slide">
+            <div class="slide__eyebrow">Flujo</div>
+            <h2 class="slide__title">Detalle de datos reconocidos.</h2>
+            <p class="slide__body">
+              La lectura OCR captura direccion, nombres y campos clave para clasificar el envio.
+            </p>
+            <div class="barcode-panel">
+              <div class="barcode-card">
+                <div class="barcode-card__top">
+                  <div class="barcode-bars" data-barcode="RP446667975MU" aria-hidden="true"></div>
+                  <p class="barcode-number">RP446667975MU</p>
+                </div>
+                <div class="barcode-card__bottom">
+                  <div class="barcode-card__col">
+                    <p class="barcode-label">SHIP TO</p>
+                    <p class="barcode-line">Av. 16 de Julio 1628, La Paz</p>
+                    <p class="barcode-line">Banco Bisa - Agencia Central</p>
+                    <p class="barcode-line">Mauricio Dorado</p>
+                    <p class="barcode-line">Zona Central</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <article class="slide">
+            <div class="slide__eyebrow">Flujo</div>
+            <h2 class="slide__title">Recorte de imagenes.</h2>
+            <p class="slide__body">
+              En galeria se puede recortar el area de codigo y OCR para mejorar la precision.
+            </p>
+            <ul class="slide__list">
+              <li>Seleccion de region de codigo</li>
+              <li>Seleccion de region OCR</li>
+              <li>Confirmacion del recorte</li>
+            </ul>
+          </article>
+
+          <article class="slide">
+            <div class="slide__eyebrow">Flujo</div>
+            <h2 class="slide__title">Validacion y confirmacion.</h2>
+            <p class="slide__body">
+              Se revisan los datos detectados, se corrigen si es necesario y se confirma el guardado.
+            </p>
+            <ul class="slide__list">
+              <li>Validaciones por prefijo</li>
+              <li>Revision de campos obligatorios</li>
+              <li>Guardado en PostgreSQL</li>
+            </ul>
+          </article>
+
+          <article class="slide">
+            <div class="slide__eyebrow">Flujo</div>
+            <h2 class="slide__title">Sesion y manejo.</h2>
+            <p class="slide__body">
+              El operador gestiona su sesion, ve el historial reciente y mantiene el control.
+            </p>
+            <ul class="slide__list">
+              <li>Gestion de sesion</li>
+              <li>Acceso a codigos recientes</li>
+              <li>Cierre seguro</li>
+            </ul>
+          </article>
+        </div>
+      </section>
+
+      <aside class="device">
+        <div class="device__frame">
+          <div class="device__notch"></div>
+          <div class="device__screen">
+            <video id="liveVideo" autoplay muted playsinline></video>
+            <div class="device__placeholder" id="livePlaceholder">
+              <p>Captura en vivo</p>
+              <span>Usa el boton “Capturar pantalla”</span>
+            </div>
+          </div>
+          <div class="device__side-controls">
+            <button id="startCapture" class="side-btn side-btn--power" type="button" aria-label="Capturar">
+              <span class="icon-power"></span>
+            </button>
+            <button id="stopCapture" class="side-btn side-btn--off" type="button" aria-label="Detener">
+              <span class="icon-off"></span>
+            </button>
+          </div>
+        </div>
+        <div class="device__hint">
+          <p>Vista lateral del dispositivo con scrcpy.</p>
+        </div>
+      </aside>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
