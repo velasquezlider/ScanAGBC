@@ -32,7 +32,8 @@ class PostgresConfig {
     return PostgresConfig(
       host: dbHost.isNotEmpty
           ? dbHost
-          : (pgHost.isNotEmpty ? pgHost : '10.10.100.86'),
+//          : (pgHost.isNotEmpty ? pgHost : '10.10.100.86'),
+          : (pgHost.isNotEmpty ? pgHost : '172.65.10.52'),
       port: int.tryParse(
             dbPort.isNotEmpty ? dbPort : (pgPort.isNotEmpty ? pgPort : '5432'),
           ) ??
@@ -45,7 +46,7 @@ class PostgresConfig {
           : (pgUsername.isNotEmpty ? pgUsername : 'postgres'),
       password: dbPassword.isNotEmpty
           ? dbPassword
-          : (pgPassword.isNotEmpty ? pgPassword : '123456'),
+          : (pgPassword.isNotEmpty ? pgPassword : 'Correos.2022'),
       useSsl: (dbSsl.isNotEmpty ? dbSsl : (pgSsl.isNotEmpty ? pgSsl : 'false'))
               .toLowerCase() ==
           'true',
