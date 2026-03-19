@@ -32,8 +32,7 @@ class PostgresConfig {
     return PostgresConfig(
       host: dbHost.isNotEmpty
           ? dbHost
-          : (pgHost.isNotEmpty ? pgHost : '10.10.100.86'),
-//          : (pgHost.isNotEmpty ? pgHost : '172.65.10.52'),
+          : (pgHost.isNotEmpty ? pgHost : '192.168.1.22'),
       port: int.tryParse(
             dbPort.isNotEmpty ? dbPort : (pgPort.isNotEmpty ? pgPort : '5432'),
           ) ??
