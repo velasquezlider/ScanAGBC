@@ -6,6 +6,7 @@ class ScanConfirmFieldKeys {
   static const String ventanilla = 'ventanilla';
   static const String barcode = 'barcode';
   static const String nombre = 'nombre';
+  static const String telefono = 'telefono';
   static const String peso = 'peso';
 }
 
@@ -32,6 +33,7 @@ class ScanConfirmValidator {
     required int? ventanillaId,
     required String barcode,
     required String nombre,
+    required String telefono,
     required String pesoRaw,
   }) {
     if (ventanillaId == null) {
@@ -59,6 +61,15 @@ class ScanConfirmValidator {
       return const ScanConfirmValidationResult(
         errorMessage: AppStrings.errorNombreRequired,
         fieldKey: ScanConfirmFieldKeys.nombre,
+      );
+    }
+
+    final normalizedTelefono = telefono.replaceAll(RegExp(r'\D'), '');
+    if (normalizedTelefono.isNotEmpty &&
+        (normalizedTelefono.length < 7 || normalizedTelefono.length > 15)) {
+      return const ScanConfirmValidationResult(
+        errorMessage: AppStrings.errorTelefonoInvalid,
+        fieldKey: ScanConfirmFieldKeys.telefono,
       );
     }
 

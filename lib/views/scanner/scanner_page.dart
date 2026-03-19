@@ -155,7 +155,8 @@ class _ScannerPageState extends State<ScannerPage>
       final image = await _imagePicker.pickImage(source: ImageSource.gallery);
       if (!mounted || image == null) return;
 
-      final hasSelection = await Navigator.of(context).push<bool>(
+      final hasSelection =
+          await Navigator.of(context).push<bool>(
             MaterialPageRoute(
               builder: (_) =>
                   GalleryRoiPage(imagePath: image.path, controller: controller),
@@ -178,11 +179,20 @@ class _ScannerPageState extends State<ScannerPage>
       try {
         await controller.initCamera();
         if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Camara activada. Ahora toca Escanear.'),
-          ),
-        );
+        if (controller.cameraReady) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Camara activada. Ahora toca Escanear.'),
+            ),
+          );
+        } else {
+          ScaffoldMessenger.of(
+            context,
+          ).showSnackBar(SnackBar(content: Text(controller.status)));
+          if (controller.cameraPermissionDenied) {
+            await _showCameraPermissionHelpDialog();
+          }
+        }
       } finally {
         _scanActionLocked = false;
       }
@@ -196,6 +206,28 @@ class _ScannerPageState extends State<ScannerPage>
     } finally {
       _scanActionLocked = false;
     }
+  }
+
+  Future<void> _showCameraPermissionHelpDialog() async {
+    if (!mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Permiso de camara requerido'),
+          content: const Text(
+            'Para escanear, habilita la camara en:\n'
+            'Ajustes > Apps > ScanAGBC > Permisos > Camara.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text('Entendido'),
+            ),
+          ],
+        );
+      },
+    );
   }
 
   Future<void> _showScanResultModalIfDetected() async {
@@ -444,8 +476,10 @@ class _ScannerPageState extends State<ScannerPage>
                     ),
                   ),
                   Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
                     decoration: BoxDecoration(
                       color: const Color(0x66FFFFFF),
                       borderRadius: BorderRadius.circular(999),
@@ -501,9 +535,7 @@ class _ScannerPageState extends State<ScannerPage>
                           decoration: BoxDecoration(
                             color: const Color(0xCCFFF7E7),
                             borderRadius: BorderRadius.circular(14),
-                            border: Border.all(
-                              color: const Color(0x661B305F),
-                            ),
+                            border: Border.all(color: const Color(0x661B305F)),
                           ),
                           child: Row(
                             children: [

@@ -38,7 +38,7 @@ class LoginController {
     if (lower.contains('socketexception') ||
         lower.contains('connection refused') ||
         lower.contains('network is unreachable')) {
-      return 'Sin acceso a la red de la base de datos (host/puerto bloqueado).';
+      return 'Fuera del area de acceso a la red.';
     }
     if (lower.contains('timeout')) {
       return 'Tiempo de espera agotado al conectar con la base de datos.';
@@ -56,6 +56,13 @@ class LoginController {
     return 'Error de base de datos: $message';
   }
 
-  String get invalidCredentialsMessage =>
-      'Credenciales invalidas.';
+  bool isRetryableDbError(Object error) {
+    final lower = error.toString().toLowerCase();
+    return lower.contains('socketexception') ||
+        lower.contains('connection refused') ||
+        lower.contains('network is unreachable') ||
+        lower.contains('timeout');
+  }
+
+  String get invalidCredentialsMessage => 'Credenciales invalidas.';
 }

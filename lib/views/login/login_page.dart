@@ -92,8 +92,8 @@ class _LoginPageState extends State<LoginPage> {
     var biometricEnabled = false;
     DateTime? lastAuthAt;
     try {
-      rememberSessionEnabled =
-          await _sessionSecurityService.isRememberSessionEnabled();
+      rememberSessionEnabled = await _sessionSecurityService
+          .isRememberSessionEnabled();
       savedEmail = await _sessionSecurityService.readSessionEmail();
       biometricEnabled = await _sessionSecurityService.isBiometricEnabled();
       lastAuthAt = await _sessionSecurityService.readLastAuthAt();
@@ -106,11 +106,14 @@ class _LoginPageState extends State<LoginPage> {
 
     if (!mounted) return;
 
-    _savedSessionEmail = !rememberSessionEnabled || savedEmail?.trim().isEmpty == true
+    _savedSessionEmail =
+        !rememberSessionEnabled || savedEmail?.trim().isEmpty == true
         ? null
         : savedEmail?.trim();
     _biometricEnabledSettingNotifier.value =
-        rememberSessionEnabled && biometricEnabled && _savedSessionEmail != null;
+        rememberSessionEnabled &&
+        biometricEnabled &&
+        _savedSessionEmail != null;
 
     if (_savedSessionEmail != null && _emailController.text.trim().isEmpty) {
       _emailController.text = _savedSessionEmail!;
@@ -119,7 +122,8 @@ class _LoginPageState extends State<LoginPage> {
     if (_savedSessionEmail != null && !_navigatingToScanner) {
       final now = DateTime.now().toUtc();
       final lastAuthUtc = lastAuthAt?.toUtc();
-      final sessionFresh = lastAuthUtc != null &&
+      final sessionFresh =
+          lastAuthUtc != null &&
           now.difference(lastAuthUtc) <= _sessionReauthWindow;
       if (biometricEnabled) {
         await _tryBiometricLogin();
@@ -179,11 +183,31 @@ class _LoginPageState extends State<LoginPage> {
       return true;
     } catch (error) {
       if (!mounted) return false;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(_loginController.readableDbError(error))),
+      _showDbErrorSnackBar(
+        error,
+        onRetry: _loginController.isRetryableDbError(error)
+            ? _retryEnsureConnection
+            : null,
       );
       return false;
     }
+  }
+
+  Future<void> _retryEnsureConnection() async {
+    if (!mounted) return;
+    await _ensureDatabaseConnection();
+  }
+
+  void _showDbErrorSnackBar(Object error, {VoidCallback? onRetry}) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(_loginController.readableDbError(error)),
+        action: onRetry == null
+            ? null
+            : SnackBarAction(label: 'Reintentar', onPressed: onRetry),
+      ),
+    );
   }
 
   Future<void> _submit() async {
@@ -211,10 +235,11 @@ class _LoginPageState extends State<LoginPage> {
 
     if (!mounted) return;
     if (authError != null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(_loginController.readableDbError(authError)),
-        ),
+      _showDbErrorSnackBar(
+        authError,
+        onRetry: _loginController.isRetryableDbError(authError)
+            ? _submit
+            : null,
       );
       return;
     }
@@ -273,12 +298,15 @@ class _LoginPageState extends State<LoginPage> {
     final biometricEnabled = await _sessionSecurityService.isBiometricEnabled();
     final biometricAvailable = await _biometricAuthService.isAvailable();
     if (!mounted) return;
-    _savedSessionEmail = !rememberSessionEnabled || savedEmail?.trim().isEmpty == true
+    _savedSessionEmail =
+        !rememberSessionEnabled || savedEmail?.trim().isEmpty == true
         ? null
         : savedEmail?.trim();
     _biometricAvailableNotifier.value = biometricAvailable;
     _biometricEnabledSettingNotifier.value =
-        rememberSessionEnabled && biometricEnabled && _savedSessionEmail != null;
+        rememberSessionEnabled &&
+        biometricEnabled &&
+        _savedSessionEmail != null;
   }
 
   @override
@@ -316,10 +344,7 @@ class _LoginPageState extends State<LoginPage> {
                         decoration: BoxDecoration(
                           color: AppTheme.yellowSoft,
                           borderRadius: BorderRadius.circular(32),
-                          border: Border.all(
-                            color: AppTheme.blue,
-                            width: 1.3,
-                          ),
+                          border: Border.all(color: AppTheme.blue, width: 1.3),
                           boxShadow: const [
                             BoxShadow(
                               color: Color(0x331B305F),

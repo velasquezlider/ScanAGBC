@@ -309,8 +309,7 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
 
     void runIfCurrent() {
       if (!mounted || requestId != _focusScrollRequestId) return;
-      if (field != _TargetField.ventanilla &&
-          _currentTargetField() != field) {
+      if (field != _TargetField.ventanilla && _currentTargetField() != field) {
         return;
       }
       _ensureFieldVisible(field);
@@ -402,6 +401,8 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
         return _TargetField.barcode;
       case ScanConfirmFieldKeys.nombre:
         return _TargetField.nombre;
+      case ScanConfirmFieldKeys.telefono:
+        return _TargetField.telefono;
       case ScanConfirmFieldKeys.peso:
         return _TargetField.peso;
     }
@@ -498,6 +499,7 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
       ventanillaId: selectedVentanillaId,
       barcode: barcode,
       nombre: nombre,
+      telefono: telefono,
       pesoRaw: pesoRaw,
     );
     if (!validation.isValid) {
@@ -652,8 +654,7 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
       if (e is StateError && e.message == 'PAQUETE_YA_CLASIFICADO') {
         saveErrorMessage = 'Este paquete ya fue clasificado.';
       } else {
-        saveErrorMessage =
-            'No se pudo guardar en PostgreSQL. Revisa la conexion.';
+        saveErrorMessage = 'Fuera del area de acceso a la red.';
       }
     } finally {
       if (mounted) {
@@ -793,12 +794,13 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
                         ),
                         const SizedBox(height: 12),
                         RepaintBoundary(
-                          child: ValueListenableBuilder<_ScanConfirmFieldsState>(
-                            valueListenable: _fieldsState,
-                            builder: (context, state, _) {
-                              return _buildFieldsBlock(state);
-                            },
-                          ),
+                          child:
+                              ValueListenableBuilder<_ScanConfirmFieldsState>(
+                                valueListenable: _fieldsState,
+                                builder: (context, state, _) {
+                                  return _buildFieldsBlock(state);
+                                },
+                              ),
                         ),
                         const SizedBox(height: 12),
                         RepaintBoundary(
@@ -914,10 +916,7 @@ class _ScanConfirmHeaderState {
   }
 
   @override
-  int get hashCode => Object.hash(
-    clasificacion,
-    selectedTipoDocumento,
-  );
+  int get hashCode => Object.hash(clasificacion, selectedTipoDocumento);
 }
 
 class _ScanConfirmFieldsState {
@@ -1047,7 +1046,11 @@ class _ValidationResult {
   const _ValidationResult.error(
     String errorMessage, {
     _TargetField? targetField,
-  }) : this._(result: null, errorMessage: errorMessage, targetField: targetField);
+  }) : this._(
+         result: null,
+         errorMessage: errorMessage,
+         targetField: targetField,
+       );
 
   final ScanResult? result;
   final String? errorMessage;

@@ -112,17 +112,31 @@ class ScanConfirmFieldsSection extends StatelessWidget {
             },
           ),
           const SizedBox(height: 10),
-          ScanConfirmInfoField(
-            key: telefonoFieldKey,
-            label: AppStrings.labelTelefono,
-            icon: Icons.phone_outlined,
-            controller: telefonoController,
-            focusNode: telefonoFocusNode,
-            keyboardType: TextInputType.phone,
-            forceUppercase: false,
-            textInputAction: TextInputAction.next,
-            onEditingComplete: () {
-              pesoFocusNode.requestFocus();
+          ValueListenableBuilder<TextEditingValue>(
+            valueListenable: telefonoController,
+            builder: (context, value, _) {
+              final normalized = value.text.trim().replaceAll(
+                RegExp(r'\D'),
+                '',
+              );
+              final hasValue = normalized.isNotEmpty;
+              final validLength =
+                  normalized.length >= 7 && normalized.length <= 15;
+              return ScanConfirmInfoField(
+                key: telefonoFieldKey,
+                label: AppStrings.labelTelefono,
+                icon: Icons.phone_outlined,
+                controller: telefonoController,
+                focusNode: telefonoFocusNode,
+                keyboardType: TextInputType.phone,
+                forceUppercase: false,
+                highlightError:
+                    showValidationErrors && hasValue && !validLength,
+                textInputAction: TextInputAction.next,
+                onEditingComplete: () {
+                  pesoFocusNode.requestFocus();
+                },
+              );
             },
           ),
           const SizedBox(height: 10),
@@ -166,7 +180,8 @@ class ScanConfirmFieldsSection extends StatelessWidget {
             loading: loadingVentanillas,
             options: ventanillas,
             value: selectedVentanillaId,
-            highlightError: showValidationErrors && selectedVentanillaId == null,
+            highlightError:
+                showValidationErrors && selectedVentanillaId == null,
             onChanged: (value) {
               if (value == null) return;
               onVentanillaChanged(value);
@@ -183,8 +198,9 @@ class ScanConfirmFieldsSection extends StatelessWidget {
                 icon: Icons.monitor_weight_outlined,
                 controller: pesoController,
                 focusNode: pesoFocusNode,
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
                 forceUppercase: false,
                 inputFormatters: const [pesoFormatter],
                 highlightError: showValidationErrors && !hasValue,

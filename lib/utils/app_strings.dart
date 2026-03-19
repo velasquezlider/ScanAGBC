@@ -17,6 +17,9 @@ class AppStrings {
       'El codigo de barras es obligatorio.';
   static const String errorBarcodeInvalid = 'Codigo de barra incorrecto.';
   static const String errorNombreRequired = 'El nombre es obligatorio.';
+  static const String errorTelefonoRequired = 'El telefono es obligatorio.';
+  static const String errorTelefonoInvalid =
+      'El telefono debe tener entre 7 y 15 digitos.';
   static const String errorPesoRequired = 'El peso es obligatorio.';
   static const String errorPesoNumeric = 'El peso debe ser numerico.';
 }

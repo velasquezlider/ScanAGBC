@@ -25,6 +25,7 @@ class ScannerController extends ChangeNotifier {
   bool _initializingCamera = false;
   bool _isProcessing = false;
   bool _torchEnabled = false;
+  bool _cameraPermissionDenied = false;
   String _barcodeResult = 'Sin detectar';
   String _ocrResult = 'Sin detectar';
   String _status = 'Inicia la camara para comenzar a escanear.';
@@ -39,6 +40,7 @@ class ScannerController extends ChangeNotifier {
   bool get initializingCamera => _initializingCamera;
   bool get isProcessing => _isProcessing;
   bool get torchEnabled => _torchEnabled;
+  bool get cameraPermissionDenied => _cameraPermissionDenied;
   String get barcodeResult => _barcodeResult;
   String get ocrResult => _ocrResult;
   String get status => _status;
@@ -79,6 +81,7 @@ class ScannerController extends ChangeNotifier {
 
   Future<void> _doInitCamera() async {
     try {
+      _cameraPermissionDenied = false;
       final cameras = await availableCameras();
       final backCamera = cameras.firstWhere(
         (camera) => camera.lensDirection == CameraLensDirection.back,
@@ -98,7 +101,16 @@ class ScannerController extends ChangeNotifier {
       await controller.setFlashMode(FlashMode.off);
       _torchEnabled = false;
       _cameraController = controller;
+    } on CameraException catch (error) {
+      final lowerCode = error.code.toLowerCase();
+      final denied = lowerCode.contains('cameraaccessdenied');
+      _cameraPermissionDenied = denied;
+      _status = denied
+          ? 'Permiso de camara denegado. Habilitalo en Ajustes > Apps > ScanAGBC > Permisos.'
+          : 'No se pudo iniciar la camara. Intenta nuevamente.';
+      _notifyScanUi();
     } catch (_) {
+      _cameraPermissionDenied = false;
       _status = 'No se pudo iniciar la camara. Intenta nuevamente.';
       _notifyScanUi();
     }
@@ -189,10 +201,15 @@ class ScannerController extends ChangeNotifier {
       final textRecognizer = _textRecognizer ??= TextRecognizer();
       final inputImage = InputImage.fromFilePath(imagePath);
       final resolvedSize = imageSize ?? await _readImageSize(imagePath);
-      final fullRoi =
-          Rect.fromLTWH(0, 0, resolvedSize.width, resolvedSize.height);
-      final defaultRoi =
-          useRoiFiltering ? _buildScanRoi(resolvedSize) : fullRoi;
+      final fullRoi = Rect.fromLTWH(
+        0,
+        0,
+        resolvedSize.width,
+        resolvedSize.height,
+      );
+      final defaultRoi = useRoiFiltering
+          ? _buildScanRoi(resolvedSize)
+          : fullRoi;
       final barcodeRoi = normalizedBarcodeRoi == null
           ? defaultRoi
           : _buildRoiFromNormalizedRect(
@@ -254,15 +271,16 @@ class ScannerController extends ChangeNotifier {
     _ocrResult = ocrText.isEmpty ? 'Sin detectar' : ocrText;
     _status = statusMessage;
     try {
-      _lastData = await compute(
-        parseScannedFichaData,
-        {'barcodeText': barcodeText, 'ocrText': ocrText},
-      );
+      _lastData = await compute(parseScannedFichaData, {
+        'barcodeText': barcodeText,
+        'ocrText': ocrText,
+      });
     } catch (e) {
       try {
-        _lastData = parseScannedFichaData(
-          {'barcodeText': barcodeText, 'ocrText': ocrText},
-        );
+        _lastData = parseScannedFichaData({
+          'barcodeText': barcodeText,
+          'ocrText': ocrText,
+        });
       } catch (e) {
         _lastData = ScannedFichaData(
           barcode: barcodeText.trim(),

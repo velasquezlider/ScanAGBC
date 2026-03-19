@@ -19,23 +19,114 @@ class PostgresScanRepository implements ScanRepository {
   static const int _defaultVentanillaId = 1;
   static const Duration _connectTimeout = Duration(seconds: 8);
   static const Duration _queryTimeout = Duration(seconds: 6);
+  static const int _maxTransientRetries = 2;
+  static const Duration _baseRetryDelay = Duration(milliseconds: 350);
 
   Future<PostgreSQLConnection> _getConnection() async {
     if (_connection != null && _connection!.isClosed == false) {
       return _connection!;
     }
 
-    final connection = PostgreSQLConnection(
-      config.host,
-      config.port,
-      config.database,
-      username: config.username,
-      password: config.password,
-      useSSL: config.useSsl,
-    );
-    await connection.open().timeout(_connectTimeout);
-    _connection = connection;
-    return connection;
+    return _openConnectionWithRetry();
+  }
+
+  Future<PostgreSQLConnection> _openConnectionWithRetry() async {
+    Object? lastError;
+    for (var attempt = 0; attempt <= _maxTransientRetries; attempt++) {
+      try {
+        final connection = PostgreSQLConnection(
+          config.host,
+          config.port,
+          config.database,
+          username: config.username,
+          password: config.password,
+          useSSL: config.useSsl,
+        );
+        await connection.open().timeout(_connectTimeout);
+        _connection = connection;
+        return connection;
+      } catch (error) {
+        lastError = error;
+        await _disposeConnection();
+        final canRetry =
+            attempt < _maxTransientRetries && _isTransientError(error);
+        if (!canRetry) rethrow;
+        await Future<void>.delayed(_retryDelay(attempt));
+      }
+    }
+
+    throw lastError ?? StateError('No se pudo abrir la conexion PostgreSQL');
+  }
+
+  Future<void> _disposeConnection() async {
+    final current = _connection;
+    _connection = null;
+    if (current == null) return;
+    try {
+      if (!current.isClosed) {
+        await current.close();
+      }
+    } catch (_) {
+      // Ignore close failures on recovery path.
+    }
+  }
+
+  Duration _retryDelay(int attempt) {
+    final multiplier = 1 << attempt;
+    return Duration(milliseconds: _baseRetryDelay.inMilliseconds * multiplier);
+  }
+
+  bool _isTransientError(Object error) {
+    final lower = error.toString().toLowerCase();
+    return lower.contains('socketexception') ||
+        lower.contains('connection refused') ||
+        lower.contains('network is unreachable') ||
+        lower.contains('connection reset') ||
+        lower.contains('server closed the connection unexpectedly') ||
+        lower.contains('broken pipe') ||
+        lower.contains('timeout');
+  }
+
+  @visibleForTesting
+  bool isTransientErrorForTest(Object error) => _isTransientError(error);
+
+  @visibleForTesting
+  Duration retryDelayForTest(int attempt) => _retryDelay(attempt);
+
+  Future<void> _safeInsertWithRecovery({
+    required PostgreSQLConnection conn,
+    required String sql,
+    required Map<String, dynamic> substitutionValues,
+    required String packageTable,
+    required String? barcodeColumn,
+    required String? estadoColumn,
+    required String normalizedCode,
+  }) async {
+    try {
+      await _queryWithTimeout(
+        conn,
+        sql,
+        substitutionValues: substitutionValues,
+        allowRetry: false,
+      );
+    } catch (error) {
+      if (_isTransientError(error) &&
+          barcodeColumn != null &&
+          estadoColumn != null &&
+          normalizedCode.isNotEmpty) {
+        final recoveryConn = await _getConnection();
+        final exists = await _barcodeExistsWithEstado(
+          conn: recoveryConn,
+          table: packageTable,
+          barcodeColumn: barcodeColumn,
+          estadoColumn: estadoColumn,
+          barcode: normalizedCode,
+          estadoId: _estadoId,
+        );
+        if (exists) return;
+      }
+      rethrow;
+    }
   }
 
   @override
@@ -71,10 +162,10 @@ class PostgresScanRepository implements ScanRepository {
     if (storedHash.startsWith(r'$2a$') ||
         storedHash.startsWith(r'$2b$') ||
         storedHash.startsWith(r'$2y$')) {
-      return compute(
-        _bcryptCheckPassword,
-        {'password': password, 'hash': storedHash},
-      );
+      return compute(_bcryptCheckPassword, {
+        'password': password,
+        'hash': storedHash,
+      });
     }
     return false;
   }
@@ -309,21 +400,30 @@ class PostgresScanRepository implements ScanRepository {
     }
 
     if (values.isEmpty) {
-      await _queryWithTimeout(conn, 'INSERT INTO $packageTable DEFAULT VALUES');
+      await _queryWithTimeout(
+        conn,
+        'INSERT INTO $packageTable DEFAULT VALUES',
+        allowRetry: false,
+      );
       return;
     }
 
     final columnsSql = values.keys.join(', ');
     final placeholdersSql = values.keys.map((key) => '@$key').join(', ');
-    await _queryWithTimeout(
-      conn,
-      '''
+    await _safeInsertWithRecovery(
+      conn: conn,
+      sql:
+          '''
       INSERT INTO $packageTable
       ($columnsSql)
       VALUES
       ($placeholdersSql)
       ''',
       substitutionValues: values,
+      packageTable: packageTable,
+      barcodeColumn: barcodeColumn,
+      estadoColumn: estadoColumn,
+      normalizedCode: normalizedCode,
     );
   }
 
@@ -392,10 +492,7 @@ class PostgresScanRepository implements ScanRepository {
         .toList();
   }
 
-  String? _pickFirstExistingColumn(
-    Set<String> columns,
-    List<String> options,
-  ) {
+  String? _pickFirstExistingColumn(Set<String> columns, List<String> options) {
     for (final name in options) {
       if (columns.contains(name)) return name;
     }
@@ -420,10 +517,7 @@ class PostgresScanRepository implements ScanRepository {
         AND $estadoColumn = @estadoId
       LIMIT 1
       ''',
-      substitutionValues: {
-        'barcode': barcode,
-        'estadoId': estadoId,
-      },
+      substitutionValues: {'barcode': barcode, 'estadoId': estadoId},
     );
     return rows.isNotEmpty;
   }
@@ -432,12 +526,30 @@ class PostgresScanRepository implements ScanRepository {
     PostgreSQLConnection conn,
     String sql, {
     Map<String, dynamic>? substitutionValues,
-  }) {
-    return conn
-        .query(sql, substitutionValues: substitutionValues)
-        .timeout(_queryTimeout);
-  }
+    bool allowRetry = true,
+  }) async {
+    var activeConn = conn;
+    Object? lastError;
+    final maxAttempts = allowRetry ? _maxTransientRetries + 1 : 1;
 
+    for (var attempt = 0; attempt < maxAttempts; attempt++) {
+      try {
+        return await activeConn
+            .query(sql, substitutionValues: substitutionValues)
+            .timeout(_queryTimeout);
+      } catch (error) {
+        lastError = error;
+        final canRetry =
+            allowRetry && attempt < maxAttempts - 1 && _isTransientError(error);
+        if (!canRetry) rethrow;
+        await _disposeConnection();
+        activeConn = await _getConnection();
+        await Future<void>.delayed(_retryDelay(attempt));
+      }
+    }
+
+    throw lastError ?? StateError('Consulta PostgreSQL fallo sin detalle');
+  }
 }
 
 bool _bcryptCheckPassword(Map<String, String> input) {
