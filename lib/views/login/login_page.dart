@@ -88,25 +88,29 @@ class _LoginPageState extends State<LoginPage> {
 
   Future<void> _bootstrapSecurityFlow() async {
     String? savedEmail;
+    var rememberSessionEnabled = false;
     var biometricEnabled = false;
     DateTime? lastAuthAt;
     try {
+      rememberSessionEnabled =
+          await _sessionSecurityService.isRememberSessionEnabled();
       savedEmail = await _sessionSecurityService.readSessionEmail();
       biometricEnabled = await _sessionSecurityService.isBiometricEnabled();
       lastAuthAt = await _sessionSecurityService.readLastAuthAt();
     } catch (_) {
       savedEmail = null;
+      rememberSessionEnabled = false;
       biometricEnabled = false;
       lastAuthAt = null;
     }
 
     if (!mounted) return;
 
-    _savedSessionEmail = savedEmail?.trim().isEmpty == true
+    _savedSessionEmail = !rememberSessionEnabled || savedEmail?.trim().isEmpty == true
         ? null
         : savedEmail?.trim();
     _biometricEnabledSettingNotifier.value =
-        biometricEnabled && _savedSessionEmail != null;
+        rememberSessionEnabled && biometricEnabled && _savedSessionEmail != null;
 
     if (_savedSessionEmail != null && _emailController.text.trim().isEmpty) {
       _emailController.text = _savedSessionEmail!;
@@ -222,11 +226,9 @@ class _LoginPageState extends State<LoginPage> {
     }
 
     final email = _emailController.text.trim();
-
-    final existingSessionEmail = await _sessionSecurityService
-        .readSessionEmail();
-    if (existingSessionEmail != null &&
-        existingSessionEmail.trim().isNotEmpty) {
+    final rememberSessionEnabled = await _sessionSecurityService
+        .isRememberSessionEnabled();
+    if (rememberSessionEnabled) {
       await _sessionSecurityService.saveSessionEmail(email);
       _savedSessionEmail = email;
     }
@@ -265,16 +267,18 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   Future<void> _refreshBiometricButtonVisibility() async {
+    final rememberSessionEnabled = await _sessionSecurityService
+        .isRememberSessionEnabled();
     final savedEmail = await _sessionSecurityService.readSessionEmail();
     final biometricEnabled = await _sessionSecurityService.isBiometricEnabled();
     final biometricAvailable = await _biometricAuthService.isAvailable();
     if (!mounted) return;
-    _savedSessionEmail = savedEmail?.trim().isEmpty == true
+    _savedSessionEmail = !rememberSessionEnabled || savedEmail?.trim().isEmpty == true
         ? null
         : savedEmail?.trim();
     _biometricAvailableNotifier.value = biometricAvailable;
     _biometricEnabledSettingNotifier.value =
-        biometricEnabled && _savedSessionEmail != null;
+        rememberSessionEnabled && biometricEnabled && _savedSessionEmail != null;
   }
 
   @override

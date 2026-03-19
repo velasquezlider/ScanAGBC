@@ -87,13 +87,20 @@ class _ScannerPageState extends State<ScannerPage>
   }
 
   Future<void> _loadSecurityPreferences() async {
+    final rememberSessionEnabled = await _sessionSecurityService
+        .isRememberSessionEnabled();
     final savedEmail = await _sessionSecurityService.readSessionEmail();
     final biometricEnabled = await _sessionSecurityService.isBiometricEnabled();
     final biometricAvailable = await _biometricAuthService.isAvailable();
 
+    if (rememberSessionEnabled &&
+        (savedEmail == null || savedEmail.trim().isEmpty)) {
+      await _sessionSecurityService.saveSessionEmail(widget.userEmail);
+    }
+
     if (!mounted) return;
     setState(() {
-      _rememberSession = savedEmail != null && savedEmail.trim().isNotEmpty;
+      _rememberSession = rememberSessionEnabled;
       _useBiometric = _rememberSession && biometricEnabled;
       _biometricAvailable = biometricAvailable;
     });
@@ -101,6 +108,7 @@ class _ScannerPageState extends State<ScannerPage>
 
   Future<void> _setRememberSession(bool enabled) async {
     if (enabled) {
+      await _sessionSecurityService.setRememberSessionEnabled(true);
       await _sessionSecurityService.saveSessionEmail(widget.userEmail);
       if (!mounted) return;
       setState(() {

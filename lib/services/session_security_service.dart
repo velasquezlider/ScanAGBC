@@ -9,6 +9,7 @@ class SessionSecurityService {
           );
 
   static const _sessionEmailKey = 'session_email';
+  static const _rememberSessionKey = 'remember_session';
   static const _biometricEnabledKey = 'biometric_enabled';
   static const _lastAuthAtKey = 'last_auth_at';
 
@@ -24,8 +25,21 @@ class SessionSecurityService {
 
   Future<void> clearSession() async {
     await _storage.delete(key: _sessionEmailKey);
+    await _storage.write(key: _rememberSessionKey, value: 'false');
     await _storage.write(key: _biometricEnabledKey, value: 'false');
     await _storage.delete(key: _lastAuthAtKey);
+  }
+
+  Future<bool> isRememberSessionEnabled() async {
+    final value = await _storage.read(key: _rememberSessionKey);
+    return value == 'true';
+  }
+
+  Future<void> setRememberSessionEnabled(bool enabled) {
+    return _storage.write(
+      key: _rememberSessionKey,
+      value: enabled ? 'true' : 'false',
+    );
   }
 
   Future<bool> isBiometricEnabled() async {
