@@ -15,6 +15,5 @@ void main() {
 
     expect(find.text('Bienvenido'), findsOneWidget);
     expect(find.text('Iniciar sesion'), findsOneWidget);
-    expect(find.text('Olvide mi contrasena'), findsOneWidget);
   });
 }

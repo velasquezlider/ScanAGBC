@@ -22,5 +22,29 @@ void main() {
       expect(repo.normalizePhoneForIntegerColumnForTest(''), isNull);
       expect(repo.normalizePhoneForIntegerColumnForTest(null), isNull);
     });
+
+    test('isTransientErrorForTest detects retryable errors', () {
+      expect(
+        repo.isTransientErrorForTest(Exception('SocketException')),
+        isTrue,
+      );
+      expect(repo.isTransientErrorForTest(Exception('timeout')), isTrue);
+      expect(
+        repo.isTransientErrorForTest(
+          Exception('password authentication failed'),
+        ),
+        isFalse,
+      );
+    });
+
+    test('retryDelayForTest grows exponentially', () {
+      final d0 = repo.retryDelayForTest(0);
+      final d1 = repo.retryDelayForTest(1);
+      final d2 = repo.retryDelayForTest(2);
+
+      expect(d0.inMilliseconds, 350);
+      expect(d1.inMilliseconds, 700);
+      expect(d2.inMilliseconds, 1400);
+    });
   });
 }
