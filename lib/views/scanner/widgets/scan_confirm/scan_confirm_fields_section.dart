@@ -12,12 +12,10 @@ class ScanConfirmFieldsSection extends StatelessWidget {
     required this.barcodeController,
     required this.nombreController,
     required this.telefonoController,
-    required this.zonaController,
     required this.pesoController,
     required this.barcodeFocusNode,
     required this.nombreFocusNode,
     required this.telefonoFocusNode,
-    required this.zonaFocusNode,
     required this.pesoFocusNode,
     required this.selectedCiudad,
     required this.tipoDocumentoListenable,
@@ -35,7 +33,6 @@ class ScanConfirmFieldsSection extends StatelessWidget {
     this.barcodeFieldKey,
     this.nombreFieldKey,
     this.telefonoFieldKey,
-    this.zonaFieldKey,
     this.pesoFieldKey,
     this.ventanillaFieldKey,
   });
@@ -43,12 +40,10 @@ class ScanConfirmFieldsSection extends StatelessWidget {
   final TextEditingController barcodeController;
   final TextEditingController nombreController;
   final TextEditingController telefonoController;
-  final TextEditingController zonaController;
   final TextEditingController pesoController;
   final FocusNode barcodeFocusNode;
   final FocusNode nombreFocusNode;
   final FocusNode telefonoFocusNode;
-  final FocusNode zonaFocusNode;
   final FocusNode pesoFocusNode;
   final String selectedCiudad;
   final ValueListenable<String> tipoDocumentoListenable;
@@ -66,7 +61,6 @@ class ScanConfirmFieldsSection extends StatelessWidget {
   final Key? barcodeFieldKey;
   final Key? nombreFieldKey;
   final Key? telefonoFieldKey;
-  final Key? zonaFieldKey;
   final Key? pesoFieldKey;
   final Key? ventanillaFieldKey;
 
@@ -128,7 +122,7 @@ class ScanConfirmFieldsSection extends StatelessWidget {
             forceUppercase: false,
             textInputAction: TextInputAction.next,
             onEditingComplete: () {
-              zonaFocusNode.requestFocus();
+              pesoFocusNode.requestFocus();
             },
           ),
           const SizedBox(height: 10),
@@ -176,25 +170,6 @@ class ScanConfirmFieldsSection extends StatelessWidget {
             onChanged: (value) {
               if (value == null) return;
               onVentanillaChanged(value);
-            },
-          ),
-          const SizedBox(height: 10),
-          ValueListenableBuilder<TextEditingValue>(
-            valueListenable: zonaController,
-            builder: (context, value, _) {
-              final hasValue = value.text.trim().isNotEmpty;
-              return ScanConfirmInfoField(
-                key: zonaFieldKey,
-                label: AppStrings.labelZona,
-                icon: Icons.map_outlined,
-                controller: zonaController,
-                focusNode: zonaFocusNode,
-                highlightError: showValidationErrors && !hasValue,
-                textInputAction: TextInputAction.next,
-                onEditingComplete: () {
-                  pesoFocusNode.requestFocus();
-                },
-              );
             },
           ),
           const SizedBox(height: 10),

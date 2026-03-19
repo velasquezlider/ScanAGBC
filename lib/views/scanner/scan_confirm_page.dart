@@ -14,7 +14,7 @@ import 'widgets/scan_confirm/scan_confirm_header_card.dart';
 import 'widgets/scan_confirm/scan_confirm_keyboard_overlay.dart';
 import 'widgets/scan_confirm/scan_confirm_ocr_section.dart';
 
-enum _TargetField { barcode, nombre, telefono, zona, peso, ventanilla }
+enum _TargetField { barcode, nombre, telefono, peso, ventanilla }
 
 class ScanConfirmPage extends StatefulWidget {
   const ScanConfirmPage({
@@ -40,20 +40,17 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
   late final TextEditingController _barcodeController;
   late final TextEditingController _nombreController;
   late final TextEditingController _telefonoController;
-  late final TextEditingController _zonaController;
   late final TextEditingController _pesoController;
 
   late final FocusNode _barcodeFocusNode;
   late final FocusNode _nombreFocusNode;
   late final FocusNode _telefonoFocusNode;
-  late final FocusNode _zonaFocusNode;
   late final FocusNode _pesoFocusNode;
 
   final ScrollController _scrollController = ScrollController();
   final GlobalKey _barcodeFieldKey = GlobalKey();
   final GlobalKey _nombreFieldKey = GlobalKey();
   final GlobalKey _telefonoFieldKey = GlobalKey();
-  final GlobalKey _zonaFieldKey = GlobalKey();
   final GlobalKey _pesoFieldKey = GlobalKey();
   final GlobalKey _ventanillaFieldKey = GlobalKey();
 
@@ -91,13 +88,11 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
       text: widget.data.nombre.toUpperCase(),
     );
     _telefonoController = TextEditingController(text: widget.data.telefono);
-    _zonaController = TextEditingController();
     _pesoController = TextEditingController();
 
     _barcodeFocusNode = FocusNode();
     _nombreFocusNode = FocusNode();
     _telefonoFocusNode = FocusNode();
-    _zonaFocusNode = FocusNode();
     _pesoFocusNode = FocusNode();
 
     _headerState = ValueNotifier<_ScanConfirmHeaderState>(
@@ -131,7 +126,6 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
     _barcodeFocusNode.addListener(_handleFocusChange);
     _nombreFocusNode.addListener(_handleFocusChange);
     _telefonoFocusNode.addListener(_handleFocusChange);
-    _zonaFocusNode.addListener(_handleFocusChange);
     _pesoFocusNode.addListener(_handleFocusChange);
     _barcodeController.addListener(_handleBarcodeChange);
 
@@ -145,20 +139,17 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
     _barcodeFocusNode.removeListener(_handleFocusChange);
     _nombreFocusNode.removeListener(_handleFocusChange);
     _telefonoFocusNode.removeListener(_handleFocusChange);
-    _zonaFocusNode.removeListener(_handleFocusChange);
     _pesoFocusNode.removeListener(_handleFocusChange);
     _barcodeController.removeListener(_handleBarcodeChange);
 
     _barcodeController.dispose();
     _nombreController.dispose();
     _telefonoController.dispose();
-    _zonaController.dispose();
     _pesoController.dispose();
 
     _barcodeFocusNode.dispose();
     _nombreFocusNode.dispose();
     _telefonoFocusNode.dispose();
-    _zonaFocusNode.dispose();
     _pesoFocusNode.dispose();
 
     _headerState.dispose();
@@ -205,7 +196,6 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
     return _barcodeFocusNode.hasFocus ||
         _nombreFocusNode.hasFocus ||
         _telefonoFocusNode.hasFocus ||
-        _zonaFocusNode.hasFocus ||
         _pesoFocusNode.hasFocus;
   }
 
@@ -292,7 +282,6 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
         _barcodeFocusNode.hasFocus ||
         _nombreFocusNode.hasFocus ||
         _telefonoFocusNode.hasFocus ||
-        _zonaFocusNode.hasFocus ||
         _pesoFocusNode.hasFocus;
 
     final activeField = _currentTargetField();
@@ -341,7 +330,6 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
       _TargetField.barcode => _barcodeFieldKey.currentContext,
       _TargetField.nombre => _nombreFieldKey.currentContext,
       _TargetField.telefono => _telefonoFieldKey.currentContext,
-      _TargetField.zona => _zonaFieldKey.currentContext,
       _TargetField.peso => _pesoFieldKey.currentContext,
       _TargetField.ventanilla => _ventanillaFieldKey.currentContext,
     };
@@ -365,7 +353,6 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
   _TargetField _currentTargetField() {
     if (_barcodeFocusNode.hasFocus) return _TargetField.barcode;
     if (_telefonoFocusNode.hasFocus) return _TargetField.telefono;
-    if (_zonaFocusNode.hasFocus) return _TargetField.zona;
     if (_pesoFocusNode.hasFocus) return _TargetField.peso;
     return _TargetField.nombre;
   }
@@ -378,8 +365,6 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
         return _nombreController;
       case _TargetField.telefono:
         return _telefonoController;
-      case _TargetField.zona:
-        return _zonaController;
       case _TargetField.peso:
         return _pesoController;
       case _TargetField.ventanilla:
@@ -399,9 +384,6 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
       case _TargetField.telefono:
         _telefonoFocusNode.requestFocus();
         break;
-      case _TargetField.zona:
-        _zonaFocusNode.requestFocus();
-        break;
       case _TargetField.peso:
         _pesoFocusNode.requestFocus();
         break;
@@ -420,8 +402,6 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
         return _TargetField.barcode;
       case ScanConfirmFieldKeys.nombre:
         return _TargetField.nombre;
-      case ScanConfirmFieldKeys.zona:
-        return _TargetField.zona;
       case ScanConfirmFieldKeys.peso:
         return _TargetField.peso;
     }
@@ -511,7 +491,6 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
       RegExp(r'\D'),
       '',
     );
-    final zona = _zonaController.text.trim().toUpperCase();
     const observaciones = '';
     final pesoRaw = _pesoController.text.trim();
     final selectedVentanillaId = fields.selectedVentanillaId;
@@ -519,7 +498,6 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
       ventanillaId: selectedVentanillaId,
       barcode: barcode,
       nombre: nombre,
-      zona: zona,
       pesoRaw: pesoRaw,
     );
     if (!validation.isValid) {
@@ -545,7 +523,7 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
         telefono: telefono,
         peso: peso,
         ciudad: fields.selectedCiudad,
-        zona: zona,
+        zona: '',
         aduana: fields.isAduana,
         ventanillaId: ventanillaId,
         ventanillaNombre: ventanillaNombre,
@@ -699,7 +677,6 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
       'Nombre: ${result.nombre}',
       'Telefono: ${result.telefono}',
       'Ciudad: ${result.ciudad}',
-      'Zona: ${result.zona}',
       'Aduana: ${result.aduana ? 'SI' : 'NO'}',
       'Ventanilla: ${result.ventanillaNombre}',
       'Tipo: ${result.tipoDocumento}',
@@ -864,12 +841,10 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
       barcodeController: _barcodeController,
       nombreController: _nombreController,
       telefonoController: _telefonoController,
-      zonaController: _zonaController,
       pesoController: _pesoController,
       barcodeFocusNode: _barcodeFocusNode,
       nombreFocusNode: _nombreFocusNode,
       telefonoFocusNode: _telefonoFocusNode,
-      zonaFocusNode: _zonaFocusNode,
       pesoFocusNode: _pesoFocusNode,
       selectedCiudad: state.selectedCiudad,
       tipoDocumentoListenable: _tipoDocumentoNotifier,
@@ -904,7 +879,6 @@ class _ScanConfirmPageState extends State<ScanConfirmPage>
       barcodeFieldKey: _barcodeFieldKey,
       nombreFieldKey: _nombreFieldKey,
       telefonoFieldKey: _telefonoFieldKey,
-      zonaFieldKey: _zonaFieldKey,
       pesoFieldKey: _pesoFieldKey,
       ventanillaFieldKey: _ventanillaFieldKey,
     );

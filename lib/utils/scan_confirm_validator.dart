@@ -6,7 +6,6 @@ class ScanConfirmFieldKeys {
   static const String ventanilla = 'ventanilla';
   static const String barcode = 'barcode';
   static const String nombre = 'nombre';
-  static const String zona = 'zona';
   static const String peso = 'peso';
 }
 
@@ -33,7 +32,6 @@ class ScanConfirmValidator {
     required int? ventanillaId,
     required String barcode,
     required String nombre,
-    required String zona,
     required String pesoRaw,
   }) {
     if (ventanillaId == null) {
@@ -61,13 +59,6 @@ class ScanConfirmValidator {
       return const ScanConfirmValidationResult(
         errorMessage: AppStrings.errorNombreRequired,
         fieldKey: ScanConfirmFieldKeys.nombre,
-      );
-    }
-
-    if (zona.trim().isEmpty) {
-      return const ScanConfirmValidationResult(
-        errorMessage: AppStrings.errorZonaRequired,
-        fieldKey: ScanConfirmFieldKeys.zona,
       );
     }
 
