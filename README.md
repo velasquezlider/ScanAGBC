@@ -1,29 +1,58 @@
-# scanagbc
+# ScanAGBC
 
-A new Flutter project.
+Aplicacion Flutter para registro de paquetes en ventanilla mediante lectura de codigo de barras y OCR, con confirmacion manual y guardado en PostgreSQL.
 
-## Getting Started
+## Funcionalidades
 
-This project is a starting point for a Flutter application.
+- Inicio de sesion con correo institucional.
+- Escaneo por camara.
+- Escaneo por galeria con recorte ROI para barcode y OCR.
+- Confirmacion de datos con validaciones de negocio.
+- Guardado en PostgreSQL con manejo de reintentos y errores transitorios.
+- Soporte de sesion recordada y autenticacion biometrica.
 
-A few resources to get you started if this is your first Flutter project:
+## Requisitos
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+- Flutter (SDK compatible con `environment.sdk: ^3.11.0`).
+- Dispositivo con camara para flujo completo.
+- Conectividad hacia PostgreSQL configurado.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Ejecucion en desarrollo
 
-## Android Keystore Config
+```bash
+flutter pub get
+flutter run \
+  --dart-define=APP_ENV=dev \
+  --dart-define=DB_HOST=TU_HOST \
+  --dart-define=DB_PORT=5432 \
+  --dart-define=DB_DATABASE=TU_DB \
+  --dart-define=DB_USERNAME=TU_USER \
+  --dart-define=DB_PASSWORD=TU_PASSWORD \
+  --dart-define=DB_SSL=false
+```
 
-Se configuro la firma de Android para release con estos datos:
+## Pruebas
 
-- Alias: `upload`
-- Nombre usado en el certificado: `Correos de Bolivia`
-- Keystore: `android/upload-keystore.jks`
-- Archivo de propiedades: `android/key.properties`
-- `storePassword`: `123456789`
-- `keyPassword`: `123456789`
-- `storeFile`: `upload-keystore.jks`
+```bash
+flutter test
+```
+
+## Build release Android
+
+```bash
+./scripts/build_release.sh
+```
+
+## Documentacion
+
+Documento maestro consolidado:
+
+- [`doc/documentacion.md`](./doc/documentacion.md)
+
+Manual de usuario:
+
+- `doc/manual_usuario.pdf`
+
+## Nota de seguridad
+
+No incluir credenciales reales en codigo ni en archivos versionados.

@@ -156,47 +156,6 @@ class ProfileDrawer extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 14),
-                  if (isDevMode) ...[
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 8,
-                      ),
-                      decoration: BoxDecoration(
-                        color: const Color(0x80FFE1A8),
-                        borderRadius: BorderRadius.circular(10),
-                        border: Border.all(color: const Color(0x801B305F)),
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'DEV | BD: $connectedDatabaseName',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: AppTheme.blue,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 12,
-                            ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            'IP: $connectedDatabaseHost',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: AppTheme.blue,
-                              fontWeight: FontWeight.w700,
-                              fontSize: 12,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                  ],
                   const _DrawerSectionTitle(
                     icon: Icons.security_outlined,
                     title: 'Seguridad',

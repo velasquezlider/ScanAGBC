@@ -1,0 +1,1629 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Manual de Usuario - ScanAGBC</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,700&family=Sora:wght@400;500;600;700;800&display=swap');
+
+    :root {
+      --ink: #111827;
+      --ink-soft: #1F2937;
+      --muted: #6B7280;
+      --accent: #F59E0B;
+      --accent-dark: #B45309;
+      --teal: #0F766E;
+      --surface: rgba(255, 255, 255, 0.88);
+      --surface-strong: #FFFFFF;
+      --border: #E5E7EB;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.08);
+      --shadow-md: 0 10px 30px rgba(15, 23, 42, 0.10);
+      --shadow-lg: 0 18px 45px rgba(15, 23, 42, 0.14);
+      --bg: #F8FAFC;
+      --arrow-color: #1D4ED8;
+      --arrow-glow: rgba(29, 78, 216, 0.55);
+      --arrow-halo: rgba(255, 255, 255, 0.98);
+      --arrow-width: 5.2;
+      --radius-lg: 28px;
+      --radius-md: 18px;
+      --radius-sm: 12px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Sora', system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at 10% 0%, rgba(245, 158, 11, 0.14), transparent 45%),
+        radial-gradient(circle at 80% 5%, rgba(15, 118, 110, 0.12), transparent 40%),
+        linear-gradient(180deg, #F8FAFC 0%, #F1F5F9 100%);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    h1, h2, h3 {
+      font-family: 'Source Serif 4', 'Times New Roman', serif;
+      margin: 0;
+      color: var(--ink);
+      letter-spacing: -0.5px;
+    }
+
+    p { margin: 0; }
+
+    .hero {
+      padding: 72px 24px 48px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-inner {
+      max-width: 1100px;
+      margin: 0 auto 36px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .kicker {
+      font-size: 13px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--teal);
+      font-weight: 700;
+    }
+
+    .hero h1 {
+      font-size: 46px;
+      font-weight: 700;
+    }
+
+    .hero p {
+      font-size: 18px;
+      color: var(--ink-soft);
+      max-width: 720px;
+    }
+
+    .hero-meta {
+      font-size: 14px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .hero-cards {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+    }
+
+    .hero-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px 18px 20px;
+      box-shadow: var(--shadow-sm);
+      backdrop-filter: blur(12px);
+    }
+
+    .hero-card h3 {
+      font-size: 16px;
+      margin-bottom: 8px;
+    }
+
+    .hero-card p {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .layout {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px 72px;
+      display: grid;
+      grid-template-columns: minmax(200px, 260px) 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    nav.toc {
+      position: sticky;
+      top: 24px;
+      align-self: start;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    nav.toc h3 {
+      font-size: 18px;
+      margin-bottom: 14px;
+    }
+
+    nav.toc a {
+      display: block;
+      padding: 8px 10px;
+      margin-bottom: 6px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink-soft);
+      background: transparent;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    nav.toc a:hover {
+      background: rgba(15, 118, 110, 0.1);
+      color: var(--teal);
+    }
+
+    .content {
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    section {
+      background: var(--surface);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 36px;
+      box-shadow: var(--shadow-md);
+    }
+
+    section h2 {
+      font-size: 26px;
+      margin-bottom: 18px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    section h2::before {
+      content: '';
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 6px rgba(245, 158, 11, 0.2);
+    }
+
+    .lead {
+      color: var(--muted);
+      font-size: 15px;
+      margin-bottom: 18px;
+      max-width: 720px;
+    }
+
+    .steps {
+      margin: 0 0 20px;
+      padding: 0;
+      list-style: none;
+      counter-reset: step-counter;
+      display: grid;
+      gap: 10px;
+    }
+
+    .steps li {
+      position: relative;
+      padding: 14px 16px 14px 56px;
+      background: var(--surface-strong);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink-soft);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .steps li::before {
+      counter-increment: step-counter;
+      content: counter(step-counter);
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 28px;
+      height: 28px;
+      background: var(--ink);
+      color: #FFFFFF;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .note {
+      border-radius: var(--radius-sm);
+      border: 1px dashed rgba(15, 118, 110, 0.35);
+      background: rgba(15, 118, 110, 0.08);
+      padding: 14px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--teal);
+      margin-bottom: 18px;
+    }
+
+    .warning {
+      border-radius: var(--radius-sm);
+      border: 1px dashed rgba(245, 158, 11, 0.6);
+      background: rgba(245, 158, 11, 0.12);
+      padding: 14px 16px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--accent-dark);
+      margin-bottom: 18px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 22px;
+      margin-top: 24px;
+    }
+
+    figure {
+      margin: 0;
+      background: var(--surface-strong);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    figure:hover {
+      transform: translateY(-6px);
+      box-shadow: var(--shadow-lg);
+    }
+
+    .shot {
+      position: relative;
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+      background: #EEF2F6;
+    }
+
+    figure img {
+      width: 100%;
+      display: block;
+      border-radius: var(--radius-sm);
+    }
+
+    figcaption {
+      margin-top: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    .overlay text {
+      font-size: 4.2px;
+      font-weight: 800;
+      font-family: 'Sora', sans-serif;
+      fill: var(--arrow-color);
+      paint-order: stroke;
+      stroke: #FFFFFF;
+      stroke-width: 2.4;
+      letter-spacing: 0.1px;
+      filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.28));
+    }
+
+    .overlay .arrow-under {
+      stroke: rgba(15, 23, 42, 0.5);
+      stroke-width: calc(var(--arrow-width) + 5.6);
+      fill: none;
+      marker-end: none !important;
+      pointer-events: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      vector-effect: non-scaling-stroke;
+      opacity: 0.9;
+    }
+
+    .overlay .arrow-halo {
+      stroke: var(--arrow-halo);
+      stroke-width: calc(var(--arrow-width) + 3.2);
+      fill: none;
+      marker-end: none !important;
+      pointer-events: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      vector-effect: non-scaling-stroke;
+      opacity: 0.98;
+    }
+
+    .overlay .arrow {
+      stroke: var(--arrow-color);
+      stroke-width: var(--arrow-width);
+      fill: none;
+      marker-end: url(#arrow);
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      vector-effect: non-scaling-stroke;
+      opacity: 1;
+      filter: drop-shadow(0 2px 4px var(--arrow-glow)) drop-shadow(0 0 8px rgba(29, 78, 216, 0.32));
+      animation: arrowPulse 1.6s ease-in-out infinite;
+    }
+
+    .overlay #arrow path {
+      fill: var(--arrow-color);
+      stroke: rgba(255, 255, 255, 0.95);
+      stroke-width: 1.3;
+      paint-order: stroke;
+    }
+
+    @keyframes arrowPulse {
+      0%, 100% { opacity: 0.94; }
+      50% { opacity: 1; }
+    }
+
+    footer {
+      text-align: center;
+      padding: 36px 24px 60px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    @media (max-width: 980px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+      nav.toc {
+        position: static;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .hero h1 { font-size: 34px; }
+      section { padding: 24px; }
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    /* Print layout */
+    @page {
+      size: A4 portrait;
+      margin: 14mm 12mm;
+    }
+
+    @media print {
+      :root {
+        --ink: #0B1220;
+        --muted: #334155;
+        --arrow-color: #1E40AF;
+        --arrow-halo: rgba(255, 255, 255, 1);
+      }
+
+      html, body {
+        background: #FFFFFF !important;
+        color: var(--ink) !important;
+        print-color-adjust: exact;
+        -webkit-print-color-adjust: exact;
+      }
+
+      body {
+        font-size: 10.8pt;
+        line-height: 1.4;
+        padding-top: 0 !important;
+      }
+
+      #editor-toolbar,
+      #floating-edit,
+      #code-modal {
+        display: none !important;
+      }
+
+      .layout {
+        display: block;
+        max-width: none;
+        padding: 0;
+      }
+
+      nav.toc {
+        display: none !important;
+      }
+
+      .hero {
+        padding: 0 0 7mm;
+        margin: 0 0 7mm;
+        border-bottom: 1.6px solid #0F172A;
+        background: #FFFFFF !important;
+        page-break-after: avoid;
+      }
+
+      .hero-cards {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 2.5mm;
+      }
+
+      .hero-card {
+        border: 1px solid #D1D5DB;
+        box-shadow: none;
+        background: #FFFFFF;
+        padding: 3mm;
+      }
+
+      section {
+        border: 1px solid #D1D5DB;
+        box-shadow: none;
+        border-radius: 3mm;
+        background: #FFFFFF;
+        padding: 4.8mm;
+        margin: 0 0 5mm;
+        break-inside: auto;
+        page-break-inside: auto;
+      }
+
+      section h2 {
+        font-size: 15.5pt;
+        margin-bottom: 2.2mm;
+      }
+
+      section h2::before {
+        width: 3.4mm;
+        height: 3.4mm;
+        box-shadow: 0 0 0 1.2mm rgba(245, 158, 11, 0.18);
+      }
+
+      .lead {
+        font-size: 10pt;
+        margin-bottom: 2.2mm;
+      }
+
+      .steps li {
+        border: 1px solid #D1D5DB;
+        box-shadow: none;
+        background: #FFFFFF;
+        font-size: 9.6pt;
+        padding: 2.2mm 2.4mm 2.2mm 9.8mm;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+        gap: 4mm;
+        margin-top: 3.2mm;
+      }
+
+      figure,
+      .shot,
+      img,
+      .legend,
+      .note,
+      .warning {
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
+
+      figure {
+        border: 1px solid #CBD5E1;
+        box-shadow: none;
+        transform: none !important;
+        border-radius: 2.8mm;
+        padding: 2.2mm;
+      }
+
+      figcaption {
+        color: #334155;
+        font-size: 9.3pt;
+        margin-top: 2mm;
+      }
+
+      .shot {
+        background: #F8FAFC;
+      }
+
+      .overlay .arrow-under {
+        stroke: rgba(15, 23, 42, 0.55);
+      }
+
+      .overlay .arrow-halo {
+        stroke: #FFFFFF;
+      }
+
+      .overlay .arrow {
+        opacity: 1;
+        animation: none;
+        stroke-width: calc(var(--arrow-width) - 0.8);
+        filter: none;
+      }
+
+      .overlay text {
+        font-size: 4.1px;
+        stroke-width: 2.2;
+        filter: none;
+      }
+
+      footer {
+        padding: 3mm 0 0;
+        font-size: 9pt;
+        color: #475569;
+      }
+    }
+
+    /* Editor UI Styles */
+    #editor-toolbar {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      background: #111827;
+      color: white;
+      padding: 12px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 9999;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      font-weight: 600;
+      transform: translateY(-100%);
+      transition: transform 0.3s ease;
+    }
+
+    body.edit-mode #editor-toolbar { transform: translateY(0); }
+    body.edit-mode { padding-top: 60px; }
+
+    .btn-edit {
+      background: var(--accent);
+      color: #111827;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-edit:hover { filter: brightness(1.05); transform: translateY(-1px); }
+
+    figure.selected-figure {
+      outline: 3px solid var(--arrow-color);
+      outline-offset: 2px;
+      box-shadow: 0 0 0 4px rgba(29, 78, 216, 0.14), var(--shadow-lg);
+    }
+
+    .handle {
+      fill: var(--accent);
+      stroke: white;
+      stroke-width: 0.5;
+      cursor: move;
+      pointer-events: all !important;
+      display: none;
+      transition: r 0.1s ease, stroke-width 0.1s ease;
+    }
+
+    .handle:hover { r: 5; stroke-width: 1.5; }
+    body.edit-mode .handle { display: block; }
+    body.edit-mode text { cursor: move; pointer-events: all !important; }
+    body.edit-mode .overlay .arrow { pointer-events: stroke; cursor: move; }
+    body.edit-mode .overlay .arrow:hover { stroke-width: calc(var(--arrow-width) + 0.6); }
+    body.edit-mode .overlay { pointer-events: all; z-index: 100; }
+
+    .shot { z-index: 1; }
+
+    #code-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.8);
+      z-index: 10000;
+      align-items: center;
+      justify-content: center;
+      padding: 40px;
+    }
+
+    .modal-content {
+      background: white;
+      width: 100%;
+      max-width: 800px;
+      padding: 32px;
+      border-radius: 20px;
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+
+    .modal-content pre {
+      background: #f1f5f9;
+      padding: 16px;
+      border-radius: 12px;
+      white-space: pre-wrap;
+      word-break: break-all;
+      font-family: monospace;
+      font-size: 12px;
+    }
+
+    .close-modal {
+      float: right;
+      cursor: pointer;
+      font-size: 24px;
+      font-weight: 800;
+    }
+  </style>
+</head>
+<body>
+  <div id="editor-toolbar">
+    <span>MODO EDICION ACTIVO</span>
+    <div style="display:flex; gap:12px;">
+      <button class="btn-edit" style="background:#ef4444; color:white;" onclick="toggleEdit()">Desactivar</button>
+      <button class="btn-edit" onclick="copyFigure()">Copiar imagen</button>
+      <button class="btn-edit" onclick="pasteFigure()">Pegar aqui</button>
+      <button class="btn-edit" onclick="moveFigure(-1)">Mover atras</button>
+      <button class="btn-edit" onclick="moveFigure(1)">Mover adelante</button>
+      <button class="btn-edit" onclick="editFigureText()">Editar texto</button>
+      <button class="btn-edit" onclick="repeatFigure()">Repetir imagen</button>
+      <button class="btn-edit" onclick="addArrowAndMessage()">Agregar flecha + mensaje</button>
+      <button class="btn-edit" onclick="generateChanges()">Generar Codigo de Cambios</button>
+    </div>
+  </div>
+
+  <button id="floating-edit" class="btn-edit" style="position:fixed; bottom:24px; right:24px; z-index:9998; box-shadow:0 4px 12px rgba(0,0,0,0.2);" onclick="toggleEdit()">Mover Flechas</button>
+
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="kicker">Manual de usuario</div>
+      <h1>ScanAGBC</h1>
+      <p>Guia clara y completa para registrar paquetes con la app. Incluye flujo rapido, reglas de validacion, mensajes comunes y capturas reales con flechas de apoyo.</p>
+      <div class="hero-meta">Ultima actualizacion: marzo 2026</div>
+    </div>
+    <div class="hero-cards">
+      <div class="hero-card">
+        <h3>Flujo rapido</h3>
+        <p>Inicia sesion, activa camara, escanea, confirma datos y guarda el registro.</p>
+      </div>
+      <div class="hero-card">
+        <h3>Dos formas de escaneo</h3>
+        <p>Camara en vivo o imagen desde galeria con recorte de codigo y OCR.</p>
+      </div>
+      <div class="hero-card">
+        <h3>Que revisar</h3>
+        <p>Codigo valido, nombre obligatorio, ventanilla y peso antes de guardar.</p>
+      </div>
+      <div class="hero-card">
+        <h3>Si algo falla</h3>
+        <p>Revisa permisos, luz, encuadre y conexion a la red del servidor.</p>
+      </div>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="toc">
+      <h3>Indice rapido</h3>
+      <a href="#preparacion">0. Requisitos y preparacion</a>
+      <a href="#inicio">1. Inicio de sesion</a>
+      <a href="#camara">2. Escaneo con camara</a>
+      <a href="#galeria">3. Escaneo desde galeria</a>
+      <a href="#validacion">4. Reglas de validacion</a>
+      <a href="#botones">5. Botones y funciones</a>
+      <a href="#mensajes">6. Mensajes comunes</a>
+      <a href="#buenas">7. Buenas practicas</a>
+    </nav>
+
+    <main class="content">
+      <section id="preparacion">
+        <h2>0. Requisitos y preparacion</h2>
+        <p class="lead">Antes de iniciar, asegurate de tener lo necesario para un escaneo rapido y sin errores.</p>
+        <ul class="steps">
+          <li>Contar con usuario institucional y contrasena vigente.</li>
+          <li>Tener conectividad a la red donde esta el servidor de base de datos.</li>
+          <li>Permitir acceso a la camara cuando el sistema lo solicite.</li>
+          <li>Tener la ficha o paquete bien iluminado y el codigo visible.</li>
+          <li>Si usaras galeria, tener la foto ya tomada y legible.</li>
+        </ul>
+        <div class="warning">Si el codigo no se ve completo o hay sombras fuertes, el escaneo puede fallar.</div>
+      </section>
+
+      <section id="inicio">
+        <h2>1. Inicio de sesion</h2>
+        <p class="lead">Ingresa con tus credenciales institucionales. La huella puede habilitarse desde Perfil.</p>
+        <div class="note">Flecha azul: accion que debes realizar. La punta indica el control exacto.</div>
+        <ul class="steps">
+          <li>Abre la app y espera la pantalla de carga.</li>
+          <li>Ingresa tu correo institucional completo.</li>
+          <li>Ingresa tu contrasena y toca Iniciar sesion.</li>
+          <li>Si esta habilitado, confirma el ingreso con huella.</li>
+          <li>Si hay error de credenciales, revisa el correo y contrasena.</li>
+          <li>En Perfil puedes activar Recordar sesion y Huella.</li>
+          <li>Si se activo Recordar sesion, la app puede ingresar mas rapido.</li>
+        </ul>
+        <div class="grid">
+          <figure>
+            <div class="shot">
+              <img src="00.jpg" alt="Pantalla de carga">
+              <svg class="overlay" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <text x="30.9" y="33.6">Pantalla de carga</text>
+              </svg>
+            </div>
+            <figcaption>Figura 1. Pantalla de carga</figcaption>
+          </figure>
+          <figure>
+            <div class="shot">
+              <img src="1.jpg" alt="Login vacio">
+              <svg class="overlay" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <defs>
+                  <marker id="arrow" markerWidth="4" markerHeight="4" refX="3.2" refY="2" orient="auto">
+                    <path d="M0,0 L4,2 L0,4 Z" fill="#1B305F"></path>
+                  </marker>
+                </defs>
+                <path class="arrow" d="M8.3,55.1 L40.7,47.1"></path>
+                <text x="0.7" y="60.6">Campo de correo</text>
+                <path class="arrow" d="M8,77 L51.5,61.1"></path>
+                <text x="2.6" y="83.3">Campo de contrasena</text>
+                <line class="arrow" x1="75.6" y1="86.8" x2="59.5" y2="70.4"></line>
+                <text x="49.1" y="95.4">Tocar para iniciar sesion</text>
+              </svg>
+            </div>
+            <figcaption>Figura 2. Login (vacio)</figcaption>
+          </figure>
+          <figure>
+            <div class="shot">
+              <img src="2.jpg" alt="Ingresar al sidebar desde escaneo">
+              <svg class="overlay" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <defs>
+                  <marker id="arrow" markerWidth="4" markerHeight="4" refX="3.2" refY="2" orient="auto">
+                    <path d="M0,0 L4,2 L0,4 Z" fill="#1B305F"></path>
+                  </marker>
+                </defs>
+                <path class="arrow" d="M42,16 L81.7,8.6"></path>
+                <text x="5" y="19">Icono perfil: abre sidebar</text>
+              </svg>
+            </div>
+            <figcaption>Figura 5. Ingresar al sidebar (icono de perfil)</figcaption>
+          </figure>
+          <figure>
+            <div class="shot">
+              <img src="16.jpg" alt="Perfil con opciones apagadas">
+              <svg class="overlay" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <defs>
+                  <marker id="arrow" markerWidth="4" markerHeight="4" refX="3.2" refY="2" orient="auto">
+                    <path d="M0,0 L4,2 L0,4 Z" fill="#1B305F"></path>
+                  </marker>
+                </defs>
+                <path class="arrow" d="M8,26 L71.2,26.4"></path>
+                <text x="5" y="22">Interruptor Recordar sesion</text>
+              </svg>
+            </div>
+            <figcaption>Figura 6. Perfil (opciones OFF)</figcaption>
+          </figure>
+          <figure>
+            <div class="shot">
+              <img src="17.jpg" alt="Perfil con opciones activas">
+              <svg class="overlay" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <defs>
+                  <marker id="arrow" markerWidth="4" markerHeight="4" refX="3.2" refY="2" orient="auto">
+                    <path d="M0,0 L4,2 L0,4 Z" fill="#1B305F"></path>
+                  </marker>
+                </defs>
+                <path class="arrow" d="M8,32 L75.8,33.2"></path>
+                <text x="5" y="28">Interruptor Usar huella</text>
+              </svg>
+            </div>
+            <figcaption>Figura 7. Perfil (opciones ON)</figcaption>
+          </figure>
+          <figure>
+            <div class="shot">
+              <img src="18.jpg" alt="Login con datos">
+              <svg class="overlay" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <defs>
+                  <marker id="arrow" markerWidth="4" markerHeight="4" refX="3.2" refY="2" orient="auto">
+                    <path d="M0,0 L4,2 L0,4 Z" fill="#1B305F"></path>
+                  </marker>
+                </defs>
+                <path class="arrow" d="M52.4,82.6 L76.2,62.5"></path>
+                <text x="31.8" y="88.4">Boton huella</text>
+              </svg>
+            </div>
+            <figcaption>Figura 3. Login con datos</figcaption>
+          </figure>
+          <figure>
+            <div class="shot">
+              <img src="19.jpg" alt="Ingreso con huella">
+              <svg class="overlay" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <text x="29.7" y="71.8">Coloca tu huella</text>
+              </svg>
+            </div>
+            <figcaption>Figura 4. Ingreso con huella</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="camara">
+        <h2>2. Escaneo con camara</h2>
+        <p class="lead">Flujo recomendado: activar camara, encuadrar codigo, confirmar resultado, completar formulario y guardar.</p>
+        <ul class="steps">
+          <li>En la pantalla de escaneo, desliza hacia arriba o toca el boton de camara.</li>
+          <li>Si aparece el mensaje de permiso, habilita Camara.</li>
+          <li>Encuadra el codigo de barras dentro del area marcada.</li>
+          <li>Evita reflejos y sombras para mejorar la lectura.</li>
+          <li>Toca el boton de camara para escanear.</li>
+          <li>Revisa el resultado y toca Continuar.</li>
+          <li>En la pantalla de confirmacion corrige los campos si es necesario.</li>
+          <li>Selecciona la ventanilla y registra el peso manual.</li>
+          <li>Confirma el guardado para finalizar.</li>
+        </ul>
+        <div class="note">Si el resultado no coincide, vuelve atras y repite el escaneo con mejor encuadre.</div>
+        <div class="grid">
+          <figure>
+            <div class="shot">
+              <img src="2.jpg" alt="Pantalla de escaneo">
+              <svg class="overlay" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <defs>
+                  <marker id="arrow" markerWidth="4" markerHeight="4" refX="3.2" refY="2" orient="auto">
+                    <path d="M0,0 L4,2 L0,4 Z" fill="#1B305F"></path>
+                  </marker>
+                </defs>
+                <line class="arrow" x1="22" y1="83" x2="50" y2="90"></line>
+                <text x="5" y="80">Toca camara para activar</text>
+              </svg>
+            </div>
+            <figcaption>Figura 8. Escaneo (camara apagada)</figcaption>
+          </figure>
+          <figure>
+            <div class="shot">
+              <img src="3.jpg" alt="Camara activa">
+              <svg class="overlay" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <defs>
+                  <marker id="arrow" markerWidth="4" markerHeight="4" refX="3.2" refY="2" orient="auto">
+                    <path d="M0,0 L4,2 L0,4 Z" fill="#1B305F"></path>
+                  </marker>
+                </defs>
+                <line class="arrow" x1="18" y1="37" x2="51" y2="49"></line>
+                <text x="5" y="33">Centra el codigo en el recuadro</text>
+              </svg>
+            </div>
+            <figcaption>Figura 9. Camara activa y encuadre</figcaption>
+          </figure>
+          <figure>
+            <div class="shot">
+              <img src="4.jpg" alt="Resultado de escaneo">
+              <svg class="overlay" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <defs>
+                  <marker id="arrow" markerWidth="4" markerHeight="4" refX="3.2" refY="2" orient="auto">
+                    <path d="M0,0 L4,2 L0,4 Z" fill="#1B305F"></path>
+                  </marker>
+                </defs>
+                <path class="arrow" d="M32.1,52.1 L55.2,65.3"></path>
+                <text x="14.4" y="46.7">Toca Continuar</text>
+              </svg>
+            </div>
+            <figcaption>Figura 10. Escaneo completado</figcaption>
+          </figure>
+          <figure>
+            <div class="shot">
+              <img src="5.jpg" alt="Confirmacion con OCR">
+              <svg class="overlay" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <defs>
+                  <marker id="arrow" markerWidth="4" markerHeight="4" refX="3.2" refY="2" orient="auto">
+                    <path d="M0,0 L4,2 L0,4 Z" fill="#1B305F"></path>
+                  </marker>
+                </defs>
+                <line class="arrow" x1="27.3" y1="55.7" x2="61.1" y2="56.9"></line>
+                <text x="1" y="51.5">Usa OCR para completar</text>
+              </svg>
+            </div>
+            <figcaption>Figura 11. Confirmacion con OCR</figcaption>
+          </figure>
+          <figure>
+            <div class="shot">
+              <img src="6.jpg" alt="Formulario completo">
+              <svg class="overlay" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <defs>
+                  <marker id="arrow" markerWidth="4" markerHeight="4" refX="3.2" refY="2" orient="auto">
+                    <path d="M0,0 L4,2 L0,4 Z" fill="#1B305F"></path>
+                  </marker>
+                </defs>
+                <line class="arrow" x1="26" y1="60.9" x2="53" y2="74"></line>
+                <text x="4.4" y="54.2">Verifica ciudad y tipo</text>
+              </svg>
+            </div>
+            <figcaption>Figura 12. Formulario completo</figcaption>
+          </figure>
+          <figure>
+            <div class="shot">
+              <img src="7.jpg" alt="Validaciones de campos">
+              <svg class="overlay" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <defs>
+                  <marker id="arrow" markerWidth="4" markerHeight="4" refX="3.2" refY="2" orient="auto">
+                    <path d="M0,0 L4,2 L0,4 Z" fill="#1B305F"></path>
+                  </marker>
+                </defs>
+                <line class="arrow" x1="41.4" y1="26.6" x2="51.1" y2="42.5"></line>
+                <text x="7.9" y="22.1">Campo obligatorio faltante</text>
+              </svg>
+            </div>
+            <figcaption>Figura 13. Validaciones (ventanilla/peso)</figcaption>
+          </figure>
+          <figure>
+            <div class="shot">
+              <img src="8.jpg" alt="Seleccion de ventanilla">
+              <svg class="overlay" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <defs>
+                  <marker id="arrow" markerWidth="4" markerHeight="4" refX="3.2" refY="2" orient="auto">
+                    <path d="M0,0 L4,2 L0,4 Z" fill="#1B305F"></path>
+                  </marker>
+                </defs>
+                <line class="arrow" x1="18" y1="38" x2="25" y2="52"></line>
+                <text x="4" y="34">Elige una ventanilla</text>
+              </svg>
+            </div>
+            <figcaption>Figura 14. Seleccion de ventanilla</figcaption>
+          </figure>
+          <figure>
+            <div class="shot">
+              <img src="9.jpg" alt="Confirmar guardado">
+              <svg class="overlay" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <defs>
+                  <marker id="arrow" markerWidth="4" markerHeight="4" refX="3.2" refY="2" orient="auto">
+                    <path d="M0,0 L4,2 L0,4 Z" fill="#1B305F"></path>
+                  </marker>
+                </defs>
+                <line class="arrow" x1="24" y1="79" x2="72.1" y2="68.1"></line>
+                <text x="6" y="76">Toca Guardar</text>
+              </svg>
+            </div>
+            <figcaption>Figura 15. Confirmar guardado</figcaption>
+          </figure>
+          <figure>
+            <div class="shot">
+              <img src="2.jpg" alt="Pantalla de escaneo">
+              <svg class="overlay" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <defs>
+                  <marker id="arrow" markerWidth="4" markerHeight="4" refX="3.2" refY="2" orient="auto">
+                    <path d="M0,0 L4,2 L0,4 Z" fill="#1B305F"></path>
+                  </marker>
+                </defs>
+                <line class="arrow" x1="65" y1="73.8" x2="80.2" y2="89.3"></line>
+                <text x="20.9" y="65.3">Toca activar ultimos escaneados</text>
+              </svg>
+            </div>
+            <figcaption>Figura 8. Escaneo (camara apagada) (copia)</figcaption>
+          </figure>
+          <figure>
+            <div class="shot">
+              <img src="15.jpg" alt="Ultimos codigos">
+              <svg class="overlay" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <defs>
+                  <marker id="arrow" markerWidth="4" markerHeight="4" refX="3.2" refY="2" orient="auto">
+                    <path d="M0,0 L4,2 L0,4 Z" fill="#1B305F"></path>
+                  </marker>
+                </defs>
+                <line class="arrow" x1="78" y1="55" x2="88.2" y2="79.5"></line>
+                <text x="42" y="52">Toca para copiar</text>
+              </svg>
+            </div>
+            <figcaption>Figura 16. Ultimos codigos escaneados</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="galeria">
+        <h2>3. Escaneo desde galeria</h2>
+        <p class="lead">El flujo es: seleccionar imagen, recortar barcode, recortar OCR y confirmar resultado.</p>
+        <ul class="steps">
+          <li>Presiona el icono de galeria para elegir una imagen.</li>
+          <li>Selecciona una foto nitida del paquete o formulario.</li>
+          <li>Marca el area del codigo de barras (Paso 1).</li>
+          <li>Si te equivocas, usa Borrar para limpiar el recorte activo.</li>
+          <li>Marca el area del texto OCR (Paso 2) y confirma.</li>
+          <li>Revisa el resultado y continua a la confirmacion.</li>
+        </ul>
+        <div class="note">Para mejores resultados, la foto debe estar enfocada y el texto debe verse completo.</div>
+        <div class="grid">
+          <figure>
+            <div class="shot">
+              <img src="2.jpg" alt="Pantalla de escaneo">
+              <svg class="overlay" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <defs>
+                  <marker id="arrow" markerWidth="4" markerHeight="4" refX="3.2" refY="2" orient="auto">
+                    <path d="M0,0 L4,2 L0,4 Z" fill="#1B305F"></path>
+                  </marker>
+                </defs>
+                <line class="arrow" x1="43.2" y1="73.6" x2="15.4" y2="93.3"></line>
+                <text x="20.6" y="68.1">Toca para abrir la galeria</text>
+              </svg>
+            </div>
+            <figcaption>Figura 8. Escaneo (camara apagada) (copia)</figcaption>
+          </figure>
+          <figure>
+            <div class="shot">
+              <img src="11.jpg" alt="Selector de imagen">
+              <svg class="overlay" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <defs>
+                  <marker id="arrow" markerWidth="4" markerHeight="4" refX="3.2" refY="2" orient="auto">
+                    <path d="M0,0 L4,2 L0,4 Z" fill="#1B305F"></path>
+                  </marker>
+                </defs>
+                <line class="arrow" x1="23.1" y1="58.9" x2="39.2" y2="70.5"></line>
+                <text x="3.4" y="52.9">Selecciona una foto</text>
+              </svg>
+            </div>
+            <figcaption>Figura 17. Selector de imagen</figcaption>
+          </figure>
+          <figure>
+            <div class="shot">
+              <img src="12.jpg" alt="Recorte Barcode">
+              <svg class="overlay" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <defs>
+                  <marker id="arrow" markerWidth="4" markerHeight="4" refX="3.2" refY="2" orient="auto">
+                    <path d="M0,0 L4,2 L0,4 Z" fill="#1B305F"></path>
+                  </marker>
+                </defs>
+                <path class="arrow" d="M32.5,42.9 L30.3,24.9"></path>
+                <text x="7.4" y="49.2">Marca el codigo de barras</text>
+                <line class="arrow" x1="77.6" y1="55.6" x2="81" y2="23.6"></line>
+                <text x="32.9" y="63.6">Marca el OCR para el texto</text>
+              </svg>
+            </div>
+            <figcaption>Figura 18. Paso 1: recorte Barcode</figcaption>
+          </figure>
+          <figure>
+            <div class="shot">
+              <img src="13.jpg" alt="Recorte OCR">
+              <svg class="overlay" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <defs>
+                  <marker id="arrow" markerWidth="4" markerHeight="4" refX="3.2" refY="2" orient="auto">
+                    <path d="M0,0 L4,2 L0,4 Z" fill="#1B305F"></path>
+                  </marker>
+                </defs>
+                <line class="arrow" x1="76.6" y1="67.4" x2="86.4" y2="55.6"></line>
+                <text x="48.4" y="74">Marca el texto OCR</text>
+                <line class="arrow" x1="23.6" y1="59.3" x2="62.8" y2="44.4"></line>
+                <text x="-0.3" y="67.4">Marca el codigo de barras</text>
+              </svg>
+            </div>
+            <figcaption>Figura 19. Paso 2: recorte OCR</figcaption>
+          </figure>
+          <figure>
+            <div class="shot">
+              <img src="14.jpg" alt="Resultado del escaneo">
+              <svg class="overlay" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <defs>
+                  <marker id="arrow" markerWidth="4" markerHeight="4" refX="3.2" refY="2" orient="auto">
+                    <path d="M0,0 L4,2 L0,4 Z" fill="#1B305F"></path>
+                  </marker>
+                </defs>
+                <path class="arrow" d="M30.7,61.4 L54.6,64.6"></path>
+                <text x="7" y="58">Continua a confirmacion</text>
+              </svg>
+            </div>
+            <figcaption>Figura 20. Resultado del escaneo</figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section id="validacion">
+        <h2>4. Reglas de validacion</h2>
+        <p class="lead">Si falta un dato obligatorio, la app mostrara una alerta y no permitira guardar.</p>
+        <ul class="steps">
+          <li>El codigo de barras es obligatorio.</li>
+          <li>El codigo debe iniciar con R, U o L.</li>
+          <li>El nombre es obligatorio.</li>
+          <li>El telefono es opcional, pero si se ingresa debe tener entre 7 y 15 digitos.</li>
+          <li>La ventanilla es obligatoria.</li>
+          <li>El peso es obligatorio y debe ser numerico.</li>
+        </ul>
+      </section>
+
+      <section id="botones">
+        <h2>5. Botones y funciones clave</h2>
+        <p class="lead">Estos controles agilizan el trabajo diario y ayudan a completar datos con menos errores.</p>
+        <ul class="steps">
+          <li>Boton camara: captura y procesa el escaneo.</li>
+          <li>Boton galeria: escanea desde una imagen guardada.</li>
+          <li>Boton OCR: muestra sugerencias de texto del OCR para completar campos.</li>
+          <li>Ultimos codigos: permite copiar rapidamente codigos escaneados.</li>
+          <li>Linterna: mejora la lectura en ambientes con poca luz.</li>
+        </ul>
+      </section>
+
+      <section id="mensajes">
+        <h2>6. Mensajes comunes y solucion</h2>
+        <p class="lead">Soluciona estos mensajes con acciones simples y vuelve a intentar el escaneo.</p>
+        <ul class="steps">
+          <li>"Permiso de camara requerido": habilita la camara en ajustes del dispositivo.</li>
+          <li>"No se detecto informacion": mejora luz, distancia y encuadre.</li>
+          <li>"Selecciona una ventanilla": abre el selector y elige una opcion.</li>
+          <li>"El peso es obligatorio": ingresa el peso manualmente.</li>
+          <li>"Este paquete ya fue clasificado": el registro ya existe.</li>
+          <li>"Fuera del area de acceso a la red": verifica conexion a la red interna.</li>
+        </ul>
+      </section>
+
+      <section id="buenas">
+        <h2>7. Buenas practicas para mejor escaneo</h2>
+        <p class="lead">Pequenos ajustes hacen una gran diferencia en velocidad y precision.</p>
+        <ul class="steps">
+          <li>Mantiene el telefono estable y paralelo al codigo de barras.</li>
+          <li>Evita reflejos sobre etiquetas plastificadas.</li>
+          <li>Usa la linterna si el entorno es oscuro.</li>
+          <li>Repite el escaneo si el codigo no coincide con el paquete.</li>
+          <li>Confirma ventanilla y peso antes de guardar para evitar reprocesos.</li>
+        </ul>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    ScanAGBC · Manual de usuario (HTML)
+  </footer>
+
+  <div id="code-modal">
+    <div class="modal-content">
+      <span class="close-modal" onclick="document.getElementById('code-modal').style.display='none'">&times;</span>
+      <h2 style="margin-top:0">Cambios Generados</h2>
+      <p>Copia y pega este bloque de codigo al asistente para aplicar los cambios de forma permanente:</p>
+      <pre id="code-output"></pre>
+    </div>
+  </div>
+
+  <script>
+    let editMode = false;
+    let activeElement = null;
+    let activeType = null; // 'start', 'end', 'text', 'move'
+    let activeSVG = null;
+    let activePath = null;
+    let offsetX, offsetY;
+    let dragStartX, dragStartY;
+    let dragOrigin = null;
+    let selectedFigure = null;
+    let copiedFigureTemplate = null;
+
+    function upgradeMarkers() {
+      document.querySelectorAll('svg.overlay defs marker#arrow').forEach(marker => {
+        marker.setAttribute('markerWidth', '9');
+        marker.setAttribute('markerHeight', '9');
+        marker.setAttribute('refX', '8.1');
+        marker.setAttribute('refY', '4.5');
+        marker.setAttribute('markerUnits', 'strokeWidth');
+        marker.setAttribute('orient', 'auto');
+        const path = marker.querySelector('path');
+        if (path) path.setAttribute('d', 'M0,0 L9,4.5 L0,9 Z');
+      });
+    }
+
+    function enhanceArrowContrast() {
+      document.querySelectorAll('svg.overlay').forEach(svg => {
+        svg.querySelectorAll('.arrow-under').forEach(node => node.remove());
+        svg.querySelectorAll('.arrow-halo').forEach(node => node.remove());
+        svg.querySelectorAll('.arrow').forEach(arrow => {
+          const under = arrow.cloneNode(true);
+          under.classList.remove('arrow');
+          under.classList.add('arrow-under');
+          under.removeAttribute('marker-end');
+          arrow.parentNode.insertBefore(under, arrow);
+
+          const halo = arrow.cloneNode(true);
+          halo.classList.remove('arrow');
+          halo.classList.add('arrow-halo');
+          halo.removeAttribute('marker-end');
+          arrow.parentNode.insertBefore(halo, arrow);
+        });
+      });
+    }
+
+    function straightenAllArrows() {
+      document.querySelectorAll('svg.overlay .arrow').forEach(shape => {
+        if (shape.tagName.toLowerCase() !== 'path') return;
+        const d = shape.getAttribute('d') || '';
+        if (!/[CQSAcqsa]/.test(d)) return;
+        const points = parsePath(d);
+        if (!points.start || !points.end) return;
+        shape.setAttribute('d', `M${points.start.x},${points.start.y} L${points.end.x},${points.end.y}`);
+      });
+    }
+
+    function toggleEdit() {
+      editMode = !editMode;
+      document.body.classList.toggle('edit-mode', editMode);
+      document.getElementById('floating-edit').style.display = editMode ? 'none' : 'block';
+      if (editMode) {
+        initHandles();
+        initFigureSelection();
+      } else {
+        clearFigureSelection();
+      }
+    }
+
+    function initFigureSelection() {
+      document.querySelectorAll('figure').forEach(fig => {
+        fig.onclick = (e) => {
+          if (!editMode) return;
+          selectFigure(fig);
+          e.stopPropagation();
+        };
+      });
+      if (!selectedFigure) {
+        const first = document.querySelector('figure');
+        if (first) selectFigure(first);
+      }
+    }
+
+    function selectFigure(fig) {
+      clearFigureSelection();
+      selectedFigure = fig;
+      selectedFigure.classList.add('selected-figure');
+    }
+
+    function clearFigureSelection() {
+      document.querySelectorAll('figure.selected-figure').forEach(fig => fig.classList.remove('selected-figure'));
+      selectedFigure = null;
+    }
+
+    function initHandles() {
+      document.querySelectorAll('.overlay').forEach(svg => {
+        // Clear old handles
+        svg.querySelectorAll('.handle').forEach(h => h.remove());
+
+        svg.querySelectorAll('.arrow').forEach(shape => {
+          if (shape.tagName.toLowerCase() === 'path') {
+            const d = shape.getAttribute('d');
+            const points = parsePath(d);
+            if (points.start) createHandle(svg, shape, points.start.x, points.start.y, 'start');
+            if (points.end) createHandle(svg, shape, points.end.x, points.end.y, 'end');
+          } else if (shape.tagName.toLowerCase() === 'line') {
+            const x1 = parseFloat(shape.getAttribute('x1'));
+            const y1 = parseFloat(shape.getAttribute('y1'));
+            const x2 = parseFloat(shape.getAttribute('x2'));
+            const y2 = parseFloat(shape.getAttribute('y2'));
+            createHandle(svg, shape, x1, y1, 'start');
+            createHandle(svg, shape, x2, y2, 'end');
+          }
+          shape.addEventListener('mousedown', (e) => startDrag(e, shape, 'move', svg, shape));
+        });
+
+        svg.querySelectorAll('text').forEach(text => {
+          text.addEventListener('mousedown', (e) => startDrag(e, text, 'text', svg));
+          text.addEventListener('dblclick', (e) => {
+            if (!editMode) return;
+            e.stopPropagation();
+            const next = prompt('Editar texto:', text.textContent || '');
+            if (next === null) return;
+            text.textContent = next.trim() || 'Texto';
+          });
+        });
+      });
+    }
+
+    function createHandle(svg, path, x, y, type) {
+      const circle = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+      circle.setAttribute('cx', x);
+      circle.setAttribute('cy', y);
+      circle.setAttribute('r', '3');
+      circle.classList.add('handle');
+      circle.addEventListener('mousedown', (e) => startDrag(e, circle, type, svg, path));
+      svg.appendChild(circle);
+    }
+
+    function parsePath(d) {
+      try {
+        const startMatch = d.match(/M\s*(-?[\d.]+),(-?[\d.]+)/);
+        const endMatch = d.match(/[LC]\s*[-\d. ,]+\s*(-?[\d.]+),(-?[\d.]+)\s*$/) || d.match(/L\s*(-?[\d.]+),(-?[\d.]+)/);
+        return {
+          start: startMatch ? { x: parseFloat(startMatch[1]), y: parseFloat(startMatch[2]) } : null,
+          end: endMatch ? { x: parseFloat(endMatch[1]), y: parseFloat(endMatch[2]) } : null
+        };
+      } catch (e) { return {}; }
+    }
+
+    function startDrag(e, el, type, svg, path = null) {
+      if (!editMode) return;
+      e.stopPropagation();
+      e.preventDefault();
+      activeElement = el;
+      activeType = type;
+      activeSVG = svg;
+      activePath = path;
+
+      const pt = activeSVG.createSVGPoint();
+      pt.x = e.clientX;
+      pt.y = e.clientY;
+      const svgPt = pt.matrixTransform(activeSVG.getScreenCTM().inverse());
+
+      if (type === 'move') {
+        dragStartX = svgPt.x;
+        dragStartY = svgPt.y;
+        dragOrigin = getMoveOrigin(activePath);
+      } else {
+        offsetX = svgPt.x - (type === 'text' ? parseFloat(el.getAttribute('x')) : parseFloat(el.getAttribute('cx')));
+        offsetY = svgPt.y - (type === 'text' ? parseFloat(el.getAttribute('y')) : parseFloat(el.getAttribute('cy')));
+      }
+
+      window.addEventListener('mousemove', drag);
+      window.addEventListener('mouseup', endDrag);
+    }
+
+    function drag(e) {
+      if (!activeElement) return;
+      const pt = activeSVG.createSVGPoint();
+      pt.x = e.clientX;
+      pt.y = e.clientY;
+      const svgPt = pt.matrixTransform(activeSVG.getScreenCTM().inverse());
+
+      let newX = Math.round((svgPt.x - offsetX) * 10) / 10;
+      let newY = Math.round((svgPt.y - offsetY) * 10) / 10;
+
+      if (activeType === 'move') {
+        const dx = Math.round((svgPt.x - dragStartX) * 10) / 10;
+        const dy = Math.round((svgPt.y - dragStartY) * 10) / 10;
+        applyMove(activePath, dragOrigin, dx, dy);
+      } else if (activeType === 'text') {
+        activeElement.setAttribute('x', newX);
+        activeElement.setAttribute('y', newY);
+      } else {
+        activeElement.setAttribute('cx', newX);
+        activeElement.setAttribute('cy', newY);
+        updatePath(activePath, activeType, newX, newY);
+      }
+    }
+
+    function updatePath(path, type, x, y) {
+      if (!path) return;
+      const tag = path.tagName.toLowerCase();
+      if (tag === 'line') {
+        if (type === 'start') {
+          path.setAttribute('x1', x);
+          path.setAttribute('y1', y);
+        } else {
+          path.setAttribute('x2', x);
+          path.setAttribute('y2', y);
+        }
+        return;
+      }
+
+      let d = path.getAttribute('d');
+      if (type === 'start') {
+        d = d.replace(/M\s*-?[\d.]+,-?[\d.]+/, `M${x},${y}`);
+      } else {
+        // Replace last pair of coordinates
+        d = d.replace(/(-?[\d.]+),(-?[\d.]+)\s*$/, `${x},${y}`);
+      }
+      path.setAttribute('d', d);
+    }
+
+    function endDrag() {
+      window.removeEventListener('mousemove', drag);
+      window.removeEventListener('mouseup', endDrag);
+      activeElement = null;
+      activePath = null;
+      dragOrigin = null;
+    }
+
+    function getMoveOrigin(path) {
+      if (!path) return null;
+      const tag = path.tagName.toLowerCase();
+      if (tag === 'line') {
+        return {
+          type: 'line',
+          x1: parseFloat(path.getAttribute('x1')),
+          y1: parseFloat(path.getAttribute('y1')),
+          x2: parseFloat(path.getAttribute('x2')),
+          y2: parseFloat(path.getAttribute('y2')),
+        };
+      }
+      return { type: 'path', d: path.getAttribute('d') };
+    }
+
+    function applyMove(path, origin, dx, dy) {
+      if (!path || !origin) return;
+      if (origin.type === 'line') {
+        path.setAttribute('x1', Math.round((origin.x1 + dx) * 10) / 10);
+        path.setAttribute('y1', Math.round((origin.y1 + dy) * 10) / 10);
+        path.setAttribute('x2', Math.round((origin.x2 + dx) * 10) / 10);
+        path.setAttribute('y2', Math.round((origin.y2 + dy) * 10) / 10);
+        return;
+      }
+      const moved = translatePath(origin.d, dx, dy);
+      path.setAttribute('d', moved);
+    }
+
+    function translatePath(d, dx, dy) {
+      let i = 0;
+      return d.replace(/-?\d*\.?\d+/g, (num) => {
+        const n = parseFloat(num);
+        const out = (i % 2 === 0) ? n + dx : n + dy;
+        i++;
+        return Math.round(out * 10) / 10;
+      });
+    }
+
+    function generateChanges() {
+      let report = "APPLY THESE CHANGES:\n\n";
+      document.querySelectorAll('figure').forEach((fig, i) => {
+        const title = fig.querySelector('figcaption').innerText;
+        const svg = fig.querySelector('.overlay');
+        const content = Array.from(svg.children)
+          .filter(c =>
+            !c.classList.contains('handle') &&
+            !c.classList.contains('arrow-halo') &&
+            !c.classList.contains('arrow-under') &&
+            !c.classList.contains('text-bg') &&
+            c.tagName !== 'defs'
+          )
+          .map(c => c.outerHTML.replace(/ xmlns=\"[^\"]*\"/g, ''))
+          .join('\n              ');
+
+        report += `### ${title}\n`;
+        report += `<svg class=\"overlay\" viewBox=\"0 0 100 100\" preserveAspectRatio=\"none\">\n`;
+        report += `              ${content}\n`;
+        report += `</svg>\n\n`;
+      });
+
+      document.getElementById('code-output').innerText = report;
+      document.getElementById('code-modal').style.display = 'flex';
+    }
+
+    function ensureSelectedFigure() {
+      if (!editMode) {
+        alert('Activa el modo edicion primero.');
+        return null;
+      }
+      if (!selectedFigure) {
+        const first = document.querySelector('figure');
+        if (first) selectFigure(first);
+      }
+      if (!selectedFigure) {
+        alert('No hay imagen seleccionada.');
+        return null;
+      }
+      return selectedFigure;
+    }
+
+    function copyFigure() {
+      const fig = ensureSelectedFigure();
+      if (!fig) return;
+      copiedFigureTemplate = fig.cloneNode(true);
+      alert('Imagen copiada. Selecciona otra imagen y usa "Pegar aqui".');
+    }
+
+    function pasteFigure() {
+      const fig = ensureSelectedFigure();
+      if (!fig) return;
+      if (!copiedFigureTemplate) {
+        alert('Primero copia una imagen.');
+        return;
+      }
+      const clone = copiedFigureTemplate.cloneNode(true);
+      const caption = clone.querySelector('figcaption');
+      if (caption) caption.textContent = `${caption.textContent} (copia)`;
+      fig.parentNode.insertBefore(clone, fig.nextSibling);
+      enhanceArrowContrast();
+      if (editMode) initHandles();
+      initFigureSelection();
+      selectFigure(clone);
+    }
+
+    function moveFigure(direction) {
+      const fig = ensureSelectedFigure();
+      if (!fig) return;
+      const parent = fig.parentNode;
+      if (!parent) return;
+
+      if (direction < 0) {
+        const prev = fig.previousElementSibling;
+        if (!prev) return;
+        parent.insertBefore(fig, prev);
+        selectFigure(fig);
+        return;
+      }
+
+      const next = fig.nextElementSibling;
+      if (!next) return;
+      parent.insertBefore(next, fig);
+      selectFigure(fig);
+    }
+
+    function editFigureText() {
+      const fig = ensureSelectedFigure();
+      if (!fig) return;
+      const svg = fig.querySelector('.overlay');
+      if (!svg) {
+        alert('La imagen seleccionada no tiene overlay SVG.');
+        return;
+      }
+
+      const texts = Array.from(svg.querySelectorAll('text'));
+      if (!texts.length) {
+        alert('No hay textos para editar en esta imagen.');
+        return;
+      }
+
+      const list = texts.map((t, i) => `${i + 1}. ${t.textContent || '(vacio)'}`).join('\n');
+      const indexRaw = prompt(`Selecciona numero de texto a editar:\n${list}`, '1');
+      if (indexRaw === null) return;
+      const index = parseInt(indexRaw, 10);
+      if (!Number.isInteger(index) || index < 1 || index > texts.length) {
+        alert('Numero invalido.');
+        return;
+      }
+
+      const target = texts[index - 1];
+      const next = prompt('Nuevo texto:', target.textContent || '');
+      if (next === null) return;
+      target.textContent = next.trim() || 'Texto';
+    }
+
+    function repeatFigure() {
+      copyFigure();
+    }
+
+    function addArrowAndMessage() {
+      const fig = ensureSelectedFigure();
+      if (!fig) return;
+      const svg = fig.querySelector('.overlay');
+      if (!svg) {
+        alert('La imagen seleccionada no tiene overlay SVG.');
+        return;
+      }
+
+      const message = prompt('Texto del mensaje para la flecha:', 'Nuevo mensaje');
+      if (message === null) return;
+
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('class', 'arrow');
+      line.setAttribute('x1', '15');
+      line.setAttribute('y1', '25');
+      line.setAttribute('x2', '55');
+      line.setAttribute('y2', '45');
+
+      const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      text.setAttribute('x', '5');
+      text.setAttribute('y', '22');
+      text.textContent = message.trim() || 'Nuevo mensaje';
+
+      svg.appendChild(line);
+      svg.appendChild(text);
+      enhanceArrowContrast();
+      if (editMode) initHandles();
+    }
+
+    function preparePrintMode() {
+      document.body.classList.remove('edit-mode');
+      document.body.classList.add('print-preview');
+      const toolbar = document.getElementById('editor-toolbar');
+      const floating = document.getElementById('floating-edit');
+      if (toolbar) toolbar.style.display = 'none';
+      if (floating) floating.style.display = 'none';
+      clearFigureSelection();
+    }
+
+    function cleanupPrintMode() {
+      document.body.classList.remove('print-preview');
+      const toolbar = document.getElementById('editor-toolbar');
+      const floating = document.getElementById('floating-edit');
+      if (toolbar) toolbar.style.display = '';
+      if (floating) floating.style.display = editMode ? 'none' : 'block';
+    }
+
+    window.addEventListener('beforeprint', preparePrintMode);
+    window.addEventListener('afterprint', cleanupPrintMode);
+
+    document.addEventListener('keydown', (e) => {
+      const isPrintShortcut = (e.ctrlKey || e.metaKey) && e.key && e.key.toLowerCase() === 'p';
+      if (!isPrintShortcut) return;
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+      const typing = tag === 'input' || tag === 'textarea' || (e.target && e.target.isContentEditable);
+      if (typing) return;
+      e.preventDefault();
+      preparePrintMode();
+      setTimeout(() => window.print(), 40);
+    });
+
+    straightenAllArrows();
+    upgradeMarkers();
+    enhanceArrowContrast();
+  </script>
+</body>
+</html>
