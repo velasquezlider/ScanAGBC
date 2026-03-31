@@ -3,7 +3,7 @@
 ## Uso rapido
 1. Conecta el dispositivo Android por USB y habilita depuracion USB.
 2. Ejecuta `scrcpy` en otra terminal.
-3. Inicia el servidor desde la carpeta `apresentacion`:
+3. Inicia el servidor desde la carpeta `presentacion`:
    - `python3 ../scripts/presentacion_server.py --host 0.0.0.0 --port 8080 --root .`
 4. Abre el host (control):
    - `http://localhost:8080/?room=demo&host=1`
